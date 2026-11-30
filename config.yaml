@@ -60,7 +60,7 @@ risk_management:
   require_uptrend_sma200: true   # Tylko hossa (>SMA200)
   max_candle_change_pct: 3.0     # Zakaz gonienia świec > 3.0%
   max_sl_distance_pct: 8.5       # Dostosowane pod 2.0 * ATR_14 na zmiennych spółkach
-  min_rr_to_tp1: 0.60            # Przy szerszym SL (2x ATR) TP1 @ SMA20 może być bliżej (0.60R+)
+  min_rr_to_tp1: 1.00            # Przy szerszym SL (2x ATR) TP1 @ SMA20 może być bliżej (0.60R+)
   min_rr_to_tp2: 1.40            # Cel końcowy TP2 musi dawać min. 1.40R
 # Konfiguracja powiadomień Telegram
 telegram:
