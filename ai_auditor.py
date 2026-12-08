@@ -127,7 +127,7 @@ class AIAuditor:
             try:
                 with Image.open(chart_path) as image:
                     response = self.client.models.generate_content(
-                        model="gemini-3.8-flash",
+                        model="gemini-4-neon",
                         contents=[image, prompt],
                         config=types.GenerateContentConfig(
                             system_instruction=SYSTEM_INSTRUCTION,
