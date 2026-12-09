@@ -75,6 +75,13 @@ class ETFScanner:
         logger.info("Załadowano %d tickerów z pliku %s", len(df), csv_file)
         return df
 
+    @staticmethod
+    def _get_market_group(ticker: str) -> str:
+        t = str(ticker).strip().upper()
+        if "." not in t:
+            return "US"
+        return t.rsplit(".", 1)[-1]
+
     def _download_in_batches(
         self,
         tickers: List[str],
@@ -83,10 +90,19 @@ class ETFScanner:
         batch_size: int,
     ) -> Dict[str, pd.DataFrame]:
         result: Dict[str, pd.DataFrame] = {}
-        total_batches = (len(tickers) + batch_size - 1) // batch_size
 
-        for batch_idx, start in enumerate(range(0, len(tickers), batch_size), 1):
-            batch = tickers[start : start + batch_size]
+        # Grupowanie po giełdzie/sufiksie zapobiega mieszaniu stref czasowych i świąt w jednym zapytaniu yf.download
+        grouped: Dict[str, List[str]] = {}
+        for t in tickers:
+            grouped.setdefault(self._get_market_group(t), []).append(t)
+
+        batches: List[List[str]] = []
+        for group_tickers in grouped.values():
+            for start in range(0, len(group_tickers), batch_size):
+                batches.append(group_tickers[start : start + batch_size])
+
+        total_batches = len(batches)
+        for batch_idx, batch in enumerate(batches, 1):
             try:
                 batch_df = yf.download(
                     tickers=batch,
@@ -111,7 +127,7 @@ class ETFScanner:
                     result[ticker] = ticker_df
 
             if batch_idx < total_batches:
-                time.sleep(0.25)
+                time.sleep(0.35)
 
         return result
 
@@ -200,19 +216,101 @@ class ETFScanner:
             if len(df_t) < min_rows:
                 return None
 
-            # Ujednolicenie indeksu (bez przesunięcia daty przez konwersję do UTC)
+            # Ujednolicenie indeksu (ochrona przed przesunięciem daty o 1 dzień przy konwersji do UTC)
             idx = pd.to_datetime(df_t.index)
             if idx.tz is not None:
-                idx = idx.tz_localize(None)
+                if str(idx.tz).upper() == "UTC":
+                    idx = idx.tz_localize(None) + pd.Timedelta(hours=4)
+                else:
+                    idx = idx.tz_localize(None)
+            elif hasattr(idx, "hour") and (idx.hour >= 21).any():
+                idx = idx + pd.Timedelta(hours=4)
             df_t.index = idx.normalize()
-            df_t = df_t.sort_index()
+            df_t = df_t[~df_t.index.duplicated(keep="last")].sort_index()
             return df_t
         except Exception as err:
             logger.debug("Błąd ekstrakcji danych dla %s: %s", ticker, err)
             return None
 
     @staticmethod
-    def is_data_fresh(df: pd.DataFrame, ticker: str) -> bool:
+    def _expected_session_date(ticker: str, now_cet: Optional[datetime] = None) -> Any:
+        if now_cet is None:
+            now_cet = datetime.now(WARSAW_TZ) if WARSAW_TZ is not None else datetime.now()
+
+        market = ETFScanner._get_market_group(ticker)
+        # Giełdy europejskie zamykają się do 17:35 CET; USA o 22:00 CET
+        close_hour_cet = 22 if market == "US" else 18
+        expected_date = now_cet.date() if now_cet.hour >= close_hour_cet else (now_cet.date() - timedelta(days=1))
+        while expected_date.weekday() >= 5:
+            expected_date -= timedelta(days=1)
+        return expected_date
+
+    @staticmethod
+    def _roll_back_trading_days(ref_date: Any, trading_days: int) -> Any:
+        d = ref_date
+        remaining = max(0, int(trading_days))
+        while remaining > 0:
+            d -= timedelta(days=1)
+            if d.weekday() < 5:
+                remaining -= 1
+        return d
+
+    @classmethod
+    def _compute_market_reference_dates(
+        cls,
+        data_dict: Dict[str, pd.DataFrame],
+        max_lag_days: int = 1,
+        now_cet: Optional[datetime] = None,
+    ) -> Dict[str, Any]:
+        """
+        Wyznacza referencyjną datę ostatniej sesji osobno dla każdego rynku (np. US, DE, L, WA).
+        Chroni przed masowym odrzuceniem całego rynku w przypadku święta giełdowego
+        lub opóźnienia publikacji świecy EOD przez Yahoo Finance (lag do max_lag_days sesji).
+        """
+        if now_cet is None:
+            now_cet = datetime.now(WARSAW_TZ) if WARSAW_TZ is not None else datetime.now()
+
+        market_dates: Dict[str, List[Any]] = {}
+        sample_ticker: Dict[str, str] = {}
+        for ticker, df in data_dict.items():
+            if df is None or df.empty:
+                continue
+            mkt = cls._get_market_group(ticker)
+            market_dates.setdefault(mkt, []).append(pd.Timestamp(df.index[-1]).date())
+            sample_ticker.setdefault(mkt, ticker)
+
+        ref_dates: Dict[str, Any] = {}
+        for mkt, dates in market_dates.items():
+            expected_date = cls._expected_session_date(sample_ticker[mkt], now_cet=now_cet)
+            min_allowed_date = cls._roll_back_trading_days(expected_date, max_lag_days)
+            mode_date = Counter(dates).most_common(1)[0][0]
+
+            if mode_date >= expected_date:
+                effective_date = expected_date
+            elif mode_date >= min_allowed_date:
+                effective_date = mode_date
+                logger.info(
+                    "Rynek %s: ostatnia wspólna sesja to %s (oczekiwano %s — święto lub lag EOD Yahoo). "
+                    "Akceptuję %s jako bieżącą sesję.",
+                    mkt,
+                    mode_date,
+                    expected_date,
+                    effective_date,
+                )
+            else:
+                effective_date = min_allowed_date
+
+            ref_dates[mkt] = effective_date
+
+        return ref_dates
+
+    @staticmethod
+    def is_data_fresh(
+        df: pd.DataFrame,
+        ticker: str,
+        expected_date: Optional[Any] = None,
+        now_cet: Optional[datetime] = None,
+    ) -> bool:
         """
         Sprawdza, czy ostatnia świeca odpowiada ostatniej zakończonej sesji giełdowej.
         Chroni przed cichym analizowaniem zlagowanych danych (np. piątku we wtorek rano).
@@ -221,12 +319,8 @@ class ETFScanner:
             return False
 
         last_candle_date = pd.Timestamp(df.index[-1]).date()
-        now_cet = datetime.now(WARSAW_TZ) if WARSAW_TZ is not None else datetime.now()
-
-        # Po 22:00 CET oczekujemy dzisiejszej sesji; w nocy/rano poprzedniego dnia roboczego
-        expected_date = now_cet.date() if now_cet.hour >= 22 else (now_cet.date() - timedelta(days=1))
-        while expected_date.weekday() >= 5:
-            expected_date -= timedelta(days=1)
+        if expected_date is None:
+            expected_date = ETFScanner._expected_session_date(ticker, now_cet=now_cet)
 
         if last_candle_date < expected_date:
             logger.debug(
@@ -327,17 +421,21 @@ class ETFScanner:
             return None
 
         # 3. EWALUACJA 5 KRYTERIÓW
-        crossed_30_up = (rsi_prev_val < 30.0 and rsi_val >= 30.0) or (
-            rsi_prev2_val < 30.0 and rsi_prev_val >= 30.0
+        rsi_cfg = self.config.get("indicators", {}).get("rsi", {})
+        rsi_oversold = float(rsi_cfg.get("oversold_level", 35.0))
+        rsi_rebound = float(rsi_cfg.get("rebound_level", 30.0))
+
+        crossed_30_up = (rsi_prev_val < rsi_rebound and rsi_val >= rsi_rebound) or (
+            rsi_prev2_val < rsi_rebound and rsi_prev_val >= rsi_rebound
         )
-        c1_oversold = bool((rsi_val < 35.0) or crossed_30_up)
+        c1_oversold = bool((rsi_val < rsi_oversold) or crossed_30_up)
         rsi_status = (
-            "Odbicie ponad 30"
+            f"Odbicie ponad {rsi_rebound:g}"
             if crossed_30_up
             else (
-                "Silnie wyprzedany (<30)"
-                if rsi_val < 30.0
-                else ("Wyprzedany (<35)" if rsi_val < 35.0 else "Neutralny (>35)")
+                f"Silnie wyprzedany (<{rsi_rebound:g})"
+                if rsi_val < rsi_rebound
+                else (f"Wyprzedany (<{rsi_oversold:g})" if rsi_val < rsi_oversold else f"Neutralny (>{rsi_oversold:g})")
             )
         )
 
@@ -509,6 +607,9 @@ class ETFScanner:
             logger.warning("Brak danych rynkowych do analizy.")
             return []
 
+        max_lag_days = int(self.config.get("data", {}).get("max_lag_days", 1))
+        market_ref_dates = self._compute_market_reference_dates(data_dict, max_lag_days=max_lag_days)
+
         auditor = AIAuditor()
         qualified_setups: List[Dict[str, Any]] = []
         stale_count = 0
@@ -522,9 +623,10 @@ class ETFScanner:
                 continue
 
             df = data_dict[ticker]
+            expected_dt = market_ref_dates.get(self._get_market_group(ticker))
 
-            # 0. Weryfikacja świeżości ostatniej świecy
-            if not self.is_data_fresh(df, ticker):
+            # 0. Weryfikacja świeżości ostatniej świecy względem sesji danego rynku
+            if not self.is_data_fresh(df, ticker, expected_date=expected_dt):
                 stale_count += 1
                 continue
 
