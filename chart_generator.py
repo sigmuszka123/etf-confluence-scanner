@@ -20,7 +20,7 @@ def generate_candlestick_chart(
 
     # 1. Obliczenia wskaźników NA PEŁNYCH DANYCH (przed przycięciem do 120 sesji!)
     sma20 = full_df["Close"].rolling(20).mean()
-    std20 = full_df["Close"].rolling(20).std()
+    std20 = full_df["Close"].rolling(20).std(ddof=0)
     bb_upper = sma20 + (2.0 * std20)
     bb_lower = sma20 - (2.0 * std20)
     ema9 = full_df["Close"].ewm(span=9, adjust=False).mean()
@@ -30,8 +30,8 @@ def generate_candlestick_chart(
     delta = full_df["Close"].diff()
     gain = delta.clip(lower=0.0).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
     loss = (-delta.clip(upper=0.0)).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
-    rs = gain / loss.replace(0, pd.NA)
-    rsi = 100.0 - (100.0 / (1.0 + rs))
+    rs = gain / loss.replace(0.0, float("nan"))
+    rsi = (100.0 - (100.0 / (1.0 + rs))).where(loss != 0.0, 100.0).where(gain != 0.0, 0.0)
 
     # 2. Dopiero teraz przycinamy okno do ostatnich 120 sesji
     window = 120
