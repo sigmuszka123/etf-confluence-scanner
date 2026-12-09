@@ -187,17 +187,20 @@ def main() -> int:
                 df = data_dict[ticker]
                 setup = scanner.evaluate_ticker(ticker, row['name'], row['sector'], df)
                 if setup:
-                    chart_file = f"chart_{ticker}.png"
+                    safe_ticker = ticker.replace("/", "_").replace("^", "")
+                    chart_file = f"chart_{safe_ticker}.png"
                     try:
-                        generate_candlestick_chart(df, ticker, output_path=chart_file)
+                        generate_candlestick_chart(df, ticker, output_path=chart_file, setup=setup)
                         setup["chart_path"] = chart_file
                     except Exception:
                         setup["chart_path"] = None
 
                     ai_verdict = auditor.audit_setup(chart_file, setup) if setup.get("chart_path") else {"verdict": "BYPASS"}
                     setup["ai_review"] = ai_verdict
-                    if ai_verdict.get("verdict") in ["PASS", "BYPASS"]:
+                    if ai_verdict.get("verdict") in ["PASS", "BYPASS", "WATCHLIST"]:
                         qualified_setups.append(setup)
+                    else:
+                        scanner._cleanup_chart(setup.get("chart_path"))
     else:
         qualified_setups = scanner.run_scan()
 
