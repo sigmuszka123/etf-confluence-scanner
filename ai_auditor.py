@@ -1,5 +1,5 @@
 """
-ai_auditor.py - Moduł bezstronnego audytu ryzyka Price Action za pomocą Gemini 3.8 Flash.
+ai_auditor.py - Moduł bezstronnego audytu ryzyka Price Action za pomocą Gemini 2.5 Flash.
 Wersja z pełną obsługą 3 stanów (PASS / WATCHLIST / REJECT) oraz retry na błędy 503.
 """
 import os
@@ -97,7 +97,7 @@ class AIAuditor:
 
     def audit_setup(self, chart_path: str, setup: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Przesyła wygenerowany wykres PNG wraz z kluczowymi poziomami cenowymi do Gemini 3.8 Flash.
+        Przesyła wygenerowany wykres PNG wraz z kluczowymi poziomami cenowymi do Gemini 2.5 Flash.
         Obsługuje ponowienia (retry) w przypadku chwilowych błędów 503/429.
         """
         if not self.client:
@@ -122,12 +122,13 @@ class AIAuditor:
             "a WATCHLIST (świeca spadkowa bez potwierdzenia obrony, maks. 6/10)."
         )
 
+        model_name = os.environ.get("GEMINI_MODEL", "gemini-4-neon")
         last_error = None
         for attempt in range(1, self.max_retries + 1):
             try:
                 with Image.open(chart_path) as image:
                     response = self.client.models.generate_content(
-                        model="gemini-4-neon",
+                        model=model_name,
                         contents=[image, prompt],
                         config=types.GenerateContentConfig(
                             system_instruction=SYSTEM_INSTRUCTION,
