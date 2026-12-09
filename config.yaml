@@ -7,6 +7,7 @@ data:
   period: "2y"
   interval: "1d"
   batch_size: 50
+  max_lag_days: 1             # Tolerancja (w dniach roboczych) na święto giełdowe lub lag EOD Yahoo
 
 # Filtr płynności (Liquidity Filter) - adaptacyjny pod specyfikę akcji i ETF-ów
 liquidity_filter:
