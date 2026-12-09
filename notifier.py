@@ -197,7 +197,7 @@ class TelegramNotifier:
                 devil_block = f"• **Adwokat Diabła (Ryzyka):**\n{reasons}\n"
 
             ai_section = (
-                f"\n🤖 **WERDYKT AUDYTORA AI (Gemini 3.8 Flash):**\n"
+                f"\n🤖 **WERDYKT AUDYTORA AI (Gemini 2.5 Flash):**\n"
                 f"• **Ocena:** {ai.get('verdict')} (Zaufanie: {ai.get('confidence_score', 'N/A')}/10)\n"
                 f"{veto_line}"
                 f"• **Struktura:** {ai.get('market_structure')}\n"
