@@ -3,7 +3,7 @@ name: ETF Confluence Scanner
 on:
   schedule:
     # 22:30 UTC = po zamknięciu sesji USA zimą (21:00 UTC) i latem (20:00 UTC) z buforem na dane EOD Yahoo
-    - cron: '30 22 * * 1-5'
+    - cron: '27 22 * * 1-5'
   workflow_dispatch:
     inputs:
       dry_run:
