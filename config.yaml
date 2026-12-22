@@ -75,7 +75,7 @@ telegram:
 
 # Automatyczny Paper Trading (Alpaca Demo) — izolowany moduł execution/
 paper_trading:
-  enabled: false                 # Zmień na true dopiero po testach i dodaniu sekretów ALPACA_*
+  enabled: true                 # Zmień na true dopiero po testach i dodaniu sekretów ALPACA_*
   dry_run: false                 # Gdy true, sprawdza kalendarz/limity/qty bez wysyłania zleceń
   min_ai_confidence: 8           # Wymaga verdict == "PASS" ORAZ confidence_score >= 8
   min_rr_tp1: 1.00               # Twardy filtr matematyczny przed wejściem
