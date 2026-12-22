@@ -170,6 +170,8 @@ class TelegramNotifier:
             return "EUR"
         if t.endswith(".WA"):
             return "PLN"
+        if t.endswith(".SW"):
+            return "CHF"
         return "USD"
 
     @staticmethod
@@ -196,8 +198,12 @@ class TelegramNotifier:
                 reasons = "\n".join([f"  • {r}" for r in devil_list])
                 devil_block = f"• **Adwokat Diabła (Ryzyka):**\n{reasons}\n"
 
+            ai_model = ai.get("model") or os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+            ai_thinking = ai.get("thinking_level")
+            ai_label = f"{ai_model} | {ai_thinking}" if ai_thinking else ai_model
+
             ai_section = (
-                f"\n🤖 **WERDYKT AUDYTORA AI (Gemini 2.5 Flash):**\n"
+                f"\n🤖 **WERDYKT AUDYTORA AI ({ai_label}):**\n"
                 f"• **Ocena:** {ai.get('verdict')} (Zaufanie: {ai.get('confidence_score', 'N/A')}/10)\n"
                 f"{veto_line}"
                 f"• **Struktura:** {ai.get('market_structure')}\n"

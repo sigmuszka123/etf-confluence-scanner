@@ -2,7 +2,8 @@ name: ETF Confluence Scanner
 
 on:
   schedule:
-    - cron: '10 15 * * 1-5'
+    # 22:30 UTC = po zamknięciu sesji USA zimą (21:00 UTC) i latem (20:00 UTC) z buforem na dane EOD Yahoo
+    - cron: '30 22 * * 1-5'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -15,11 +16,21 @@ on:
         required: false
         default: 'false'
         type: boolean
+      paper_dry_run:
+        description: 'Testuj warstwę Alpaca Paper bez składania zleceń (--paper-dry-run)'
+        required: false
+        default: 'false'
+        type: boolean
+
+concurrency:
+  group: etf-confluence-scanner
+  cancel-in-progress: false
 
 jobs:
   run-scanner:
     name: Execute Daily ETF Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -40,7 +51,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # <-- TEJ LINIJKI BRAKOWAŁO!
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_THINKING_LEVEL: ${{ vars.GEMINI_THINKING_LEVEL || 'HIGH' }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPACA_PAPER: 'true'
         run: |
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
@@ -48,5 +64,8 @@ jobs:
           fi
           if [ "${{ github.event.inputs.test_alert }}" = "true" ]; then
             FLAGS="$FLAGS --test-alert"
+          fi
+          if [ "${{ github.event.inputs.paper_dry_run }}" = "true" ]; then
+            FLAGS="$FLAGS --paper-dry-run"
           fi
           python main.py $FLAGS

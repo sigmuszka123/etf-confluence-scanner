@@ -1,6 +1,7 @@
 """
-ai_auditor.py - Moduł bezstronnego audytu ryzyka Price Action za pomocą Gemini 2.5 Flash.
-Wersja z pełną obsługą 3 stanów (PASS / WATCHLIST / REJECT) oraz retry na błędy 503.
+ai_auditor.py - Moduł bezstronnego audytu ryzyka Price Action za pomocą Gemini 4 Hydrogen (thinking=HIGH).
+Wersja z pełną obsługą 3 stanów (PASS / WATCHLIST / REJECT), kalibracją confidence_score
+oraz retry na chwilowe błędy 503/429.
 """
 import os
 import time
@@ -13,6 +14,10 @@ from google import genai
 from google.genai import types
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_MODEL = "gemini-4-hydrogen"
+DEFAULT_THINKING_LEVEL = "HIGH"
+SUPPORTED_THINKING_LEVELS = ("LOW", "MEDIUM", "HIGH", "XHIGH")
 
 
 class AuditResult(BaseModel):
@@ -54,7 +59,13 @@ class AuditResult(BaseModel):
     confidence_score: int = Field(
         ge=1,
         le=10,
-        description="Pewność oceny w skali całkowitej od 1 do 10 (dla WATCHLIST maksymalnie 6)."
+        description=(
+            "Skalibrowana pewność oceny w skali całkowitej 1-10: "
+            "REJECT: 1-4; WATCHLIST: maks. 6; "
+            "PASS 7 = setup poprawny, ale umiarkowany (np. średnia świeca obrony lub słaby kontekst makro); "
+            "PASS 8 = wyraźna konfluencja i czysta obrona wsparcia, brak przeszkód do TP1 (próg automatycznej egzekucji); "
+            "PASS 9-10 = setup podręcznikowy (silny trend >SMA200, książkowa formacja odwrócenia, brak oporu przed TP1)."
+        )
     )
     actionable_plan: str = Field(
         description="Krótka instrukcja IF -> THEN na otwarcie sesji T+1."
@@ -80,31 +91,110 @@ CZEGO NIE WOLNO TRAKTOWAĆ JAKO POWODU DO "REJECT" (naturalne cechy Mean Reversi
 2. REGUŁA WATCHLIST (brak VETO, czyli veto_rule = "NONE", ale brak sygnału obrony):
 - Jeśli ostatnia świeca jest spadkowa i zamyka się blisko dziennego minimum BEZ wyraźnego dolnego knota ani formacji odwrócenia, NIE dawaj oceny wyższej niż 6/10 i oznacz werdykt jako "WATCHLIST" zamiast "PASS" (chyba że cena dotyka bezpośrednio rosnącej SMA200 z widocznym wyhamowaniem pędu).
 
-3. REGUŁA PASS (brak VETO + widoczna obrona):
+3. REGUŁA PASS (brak VETO + widoczna obrona) I KALIBRACJA OCENY (confidence_score):
 - Zwróć "PASS", gdy veto_rule == "NONE" oraz na wykresie widać wyhamowanie podaży, dolny knot popytowy, formację odwrócenia lub bezpośredni test silnego klastra wsparcia z reakcją kupujących.
+- 7/10 (PASS warunkowy — NIE przechodzi do automatu): brak VETO i widać obronę, ale jest istotna słabość (np. mało wyraźna świeca, bliskość strefy konsolidacji, szarpana struktura korekty).
+- 8/10 (PASS egzekucyjny — kwalifikuje się do automatu): czysta makrostruktura (najlepiej rosnąca SMA200), wyraźna obrona wsparcia, brak twardego oporu między ceną a zieloną linią TP1, racjonalny SL pod strukturą.
+- 9-10/10 (PASS A+): podręcznikowy setup Mean Reversion — książkowa formacja odwrócenia, wyraźne odrzucenie niższych cen na zwiększonym wolumenie i szeroka, czysta droga do TP1.
 """
 
 
+def resolve_model_name(model_name: Optional[str] = None) -> str:
+    """Zwraca nazwę modelu Gemini z odpornością na puste/białe zmienne środowiskowe."""
+    raw = model_name if model_name is not None else os.environ.get("GEMINI_MODEL", "")
+    cleaned = str(raw).strip()
+    return cleaned if cleaned else DEFAULT_MODEL
+
+
+def resolve_thinking_level_name(thinking_level: Optional[str] = None) -> str:
+    """Zwraca znormalizowany poziom thinking_level (LOW/MEDIUM/HIGH/XHIGH)."""
+    raw = thinking_level if thinking_level is not None else os.environ.get("GEMINI_THINKING_LEVEL", "")
+    cleaned = str(raw).strip().upper()
+    if not cleaned:
+        return DEFAULT_THINKING_LEVEL
+    if cleaned not in SUPPORTED_THINKING_LEVELS:
+        logger.warning(
+            "Nieznany GEMINI_THINKING_LEVEL=%r (dozwolone: %s). Używam %s.",
+            cleaned,
+            ", ".join(SUPPORTED_THINKING_LEVELS),
+            DEFAULT_THINKING_LEVEL,
+        )
+        return DEFAULT_THINKING_LEVEL
+    return cleaned
+
+
+def build_thinking_config(level_name: str) -> types.ThinkingConfig:
+    """Buduje ThinkingConfig z enumem ThinkingLevel (bez ostrzeżeń walidacji Pydantic w GenerateContent)."""
+    enum_val = getattr(types.ThinkingLevel, level_name)
+    return types.ThinkingConfig(thinking_level=enum_val)
+
+
 class AIAuditor:
-    def __init__(self, api_key: Optional[str] = None, max_retries: int = 3):
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        max_retries: int = 3,
+        model_name: Optional[str] = None,
+        thinking_level: Optional[str] = None,
+    ):
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
         self.max_retries = max_retries
+        self.model_name = resolve_model_name(model_name)
+        self.thinking_level = resolve_thinking_level_name(thinking_level)
+
         if not self.api_key:
             logger.warning("Brak klucza GEMINI_API_KEY. Audyt AI będzie pomijany (fallback).")
             self.client = None
         else:
             self.client = genai.Client(api_key=self.api_key)
+            logger.info(
+                "Zainicjalizowano AIAuditor (model=%s, thinking_level=%s).",
+                self.model_name,
+                self.thinking_level,
+            )
+
+    @staticmethod
+    def normalize_verdict(result: Dict[str, Any], ticker: str = "?") -> Dict[str, Any]:
+        """Twarde zabezpieczenia spójności logicznej wyniku audytu AI."""
+        normalized = dict(result)
+        veto = normalized.get("veto_rule", "NONE")
+        verdict = normalized.get("verdict", "REJECT")
+
+        if veto != "NONE" and verdict != "REJECT":
+            logger.warning("[%s] Niespójność AI (veto=%s przy %s) - wymuszam REJECT.", ticker, veto, verdict)
+            normalized["verdict"] = "REJECT"
+            normalized["approval_reasons"] = []
+        elif veto == "NONE" and verdict == "REJECT":
+            logger.warning("[%s] Niespójność AI (veto=NONE przy REJECT) - zamieniam na WATCHLIST.", ticker)
+            normalized["verdict"] = "WATCHLIST"
+
+        score = normalized.get("confidence_score")
+        try:
+            score_int = int(score) if score is not None else 0
+        except (TypeError, ValueError):
+            score_int = 0
+
+        if normalized.get("verdict") == "WATCHLIST" and score_int > 6:
+            score_int = 6
+        elif normalized.get("verdict") == "REJECT" and score_int > 4:
+            score_int = 4
+
+        normalized["confidence_score"] = score_int
+        return normalized
 
     def audit_setup(self, chart_path: str, setup: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Przesyła wygenerowany wykres PNG wraz z kluczowymi poziomami cenowymi do Gemini 2.5 Flash.
+        Przesyła wygenerowany wykres PNG wraz z kluczowymi poziomami cenowymi do Gemini 4 Hydrogen (high).
         Obsługuje ponowienia (retry) w przypadku chwilowych błędów 503/429.
         """
         if not self.client:
             return {
                 "verdict": "BYPASS",
                 "veto_rule": "NONE",
+                "confidence_score": 0,
                 "approval_reasons": [],
+                "model": self.model_name,
+                "thinking_level": self.thinking_level,
                 "actionable_plan": "Brak konfiguracji AI API.",
             }
 
@@ -118,63 +208,63 @@ class AIAuditor:
             f"- Poziom Stop Loss: {setup['sl_price']} (-{sl_pct:.2f}%)\n"
             f"- Poziom TP1 (cel bazowy): {setup['tp1_price']} | Poziom TP2: {setup['tp2_price']}\n"
             f"- Kontekst wyprzedania: RSI(14) = {setup['rsi_val']:.1f} | RVol = {setup['rvol']:.2f}x\n"
-            "Sprawdź warunki VETO. Jeśli nie ma VETO, zdecyduj między PASS (widoczna obrona) "
+            "Sprawdź warunki VETO. Jeśli nie ma VETO, zdecyduj między PASS (widoczna obrona; "
+            "7=warunkowy, 8=egzekucyjny, 9-10=podręcznikowy) "
             "a WATCHLIST (świeca spadkowa bez potwierdzenia obrony, maks. 6/10)."
         )
 
-        model_name = os.environ.get("GEMINI_MODEL", "gemini-4-neon")
+        thinking_cfg = build_thinking_config(self.thinking_level)
         last_error = None
         for attempt in range(1, self.max_retries + 1):
             try:
                 with Image.open(chart_path) as image:
                     response = self.client.models.generate_content(
-                        model=model_name,
+                        model=self.model_name,
                         contents=[image, prompt],
                         config=types.GenerateContentConfig(
                             system_instruction=SYSTEM_INSTRUCTION,
-                            temperature=0.1,
+                            thinking_config=thinking_cfg,
                             response_mime_type="application/json",
                             response_schema=AuditResult,
                         ),
                     )
 
                 if response.parsed is not None:
-                    result = response.parsed.model_dump()
+                    raw_result = response.parsed.model_dump()
                 else:
-                    result = json.loads(response.text)
+                    raw_result = json.loads(response.text)
 
-                # TWARDE ZABEZPIECZENIA SPÓJNOŚCI LOGICZNEJ
-                veto = result.get("veto_rule", "NONE")
-                verdict = result.get("verdict", "REJECT")
-
-                if veto != "NONE" and verdict != "REJECT":
-                    logger.warning("[%s] Niespójność AI (veto=%s przy %s) - wymuszam REJECT.", setup["ticker"], veto, verdict)
-                    result["verdict"] = "REJECT"
-                    result["approval_reasons"] = []
-
-                elif veto == "NONE" and verdict == "REJECT":
-                    logger.warning("[%s] Niespójność AI (veto=NONE przy REJECT) - zamieniam na WATCHLIST.", setup["ticker"])
-                    result["verdict"] = "WATCHLIST"
-
-                if result.get("verdict") == "WATCHLIST" and result.get("confidence_score", 0) > 6:
-                    result["confidence_score"] = 6
-
+                result = self.normalize_verdict(raw_result, ticker=setup.get("ticker", "?"))
+                result["model"] = self.model_name
+                result["thinking_level"] = self.thinking_level
                 return result
 
             except Exception as e:
                 last_error = e
                 logger.warning(
-                    "Błąd API AI dla %s (próba %d/%d): %s",
-                    setup.get("ticker", "?"), attempt, self.max_retries, e
+                    "Błąd API AI (%s, %s) dla %s (próba %d/%d): %s",
+                    self.model_name,
+                    self.thinking_level,
+                    setup.get("ticker", "?"),
+                    attempt,
+                    self.max_retries,
+                    e,
                 )
                 if attempt < self.max_retries:
                     time.sleep(2 ** attempt)
 
-        logger.error("Nie udało się przeprowadzić audytu AI dla %s po %d próbach: %s",
-                     setup.get("ticker", "?"), self.max_retries, last_error)
+        logger.error(
+            "Nie udało się przeprowadzić audytu AI dla %s po %d próbach: %s",
+            setup.get("ticker", "?"),
+            self.max_retries,
+            last_error,
+        )
         return {
             "verdict": "ERROR",
             "veto_rule": "NONE",
+            "confidence_score": 0,
             "approval_reasons": [],
+            "model": self.model_name,
+            "thinking_level": self.thinking_level,
             "actionable_plan": f"Błąd wykonania zapytania AI: {str(last_error)}",
         }

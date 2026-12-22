@@ -60,8 +60,8 @@ risk_management:
   # TWARDE FILTRY (Hard Cutoffs):
   require_uptrend_sma200: true   # Tylko hossa (>SMA200)
   max_candle_change_pct: 3.0     # Zakaz gonienia świec > 3.0%
-  max_sl_distance_pct: 8.5       # Dostosowane pod 2.0 * ATR_14 na zmiennych spółkach
-  min_rr_to_tp1: 1.00            # Przy szerszym SL (2x ATR) TP1 @ SMA20 może być bliżej (0.60R+)
+  max_sl_distance_pct: 6.5       # Twardy limit SL zgodny z założeniami egzekucji (<= 6.5%)
+  min_rr_to_tp1: 1.00            # Minimalny stosunek R:R do TP1 (>= 1.00R)
   min_rr_to_tp2: 1.40            # Cel końcowy TP2 musi dawać min. 1.40R
 # Konfiguracja powiadomień Telegram
 telegram:
@@ -72,6 +72,22 @@ telegram:
   max_retries: 3
   # Gdy dry_run=true, powiadomienia są logowane do konsoli zamiast wysyłania HTTP
   dry_run: false
+
+# Automatyczny Paper Trading (Alpaca Demo) — izolowany moduł execution/
+paper_trading:
+  enabled: false                 # Zmień na true dopiero po testach i dodaniu sekretów ALPACA_*
+  dry_run: false                 # Gdy true, sprawdza kalendarz/limity/qty bez wysyłania zleceń
+  min_ai_confidence: 8           # Wymaga verdict == "PASS" ORAZ confidence_score >= 8
+  min_rr_tp1: 1.00               # Twardy filtr matematyczny przed wejściem
+  max_sl_pct: 6.5                # Twardy filtr SL (%) przed wejściem
+  risk_per_trade_pct: 1.0        # Stałe ryzyko 1% kapitału Demo na SL
+  max_position_pct: 20.0         # Twardy cap 20% wartości portfela na pojedynczą spółkę
+  max_entry_slippage_pct: 1.5    # Limit wejścia BUY: round(close * 1.015, 2) (ochrona przed luką T+1)
+  max_open_positions: 5          # Limit jednoczesnych pozycji/zleceń wejścia
+  max_daily_entries: 2           # Maksymalnie 2 nowe wejścia dziennie
+  max_per_sector: 1              # Maksymalnie 1 pozycja na sektor GICS
+  enforce_sector_for_placeholders: false  # Chroni przed blokadą, gdy sector == 'USA'
+  time_stop_sessions: 20         # Automatyczne zamknięcie po 20 sesjach giełdowych USA
 
 # Logowanie
 logging:

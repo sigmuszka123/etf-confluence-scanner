@@ -30,8 +30,10 @@ except ImportError:
 try:
     from zoneinfo import ZoneInfo
     WARSAW_TZ = ZoneInfo("Europe/Warsaw")
+    NY_TZ = ZoneInfo("America/New_York")
 except Exception:
     WARSAW_TZ = None
+    NY_TZ = None
 
 
 class ETFScanner:
@@ -238,9 +240,14 @@ class ETFScanner:
             now_cet = datetime.now(WARSAW_TZ) if WARSAW_TZ is not None else datetime.now()
 
         market = ETFScanner._get_market_group(ticker)
-        # Giełdy europejskie zamykają się do 17:35 CET; USA o 22:00 CET
-        close_hour_cet = 22 if market == "US" else 18
-        expected_date = now_cet.date() if now_cet.hour >= close_hour_cet else (now_cet.date() - timedelta(days=1))
+        if market == "US" and NY_TZ is not None and now_cet.tzinfo is not None:
+            now_ny = now_cet.astimezone(NY_TZ)
+            # Sesja NYSE/NASDAQ kończy się o 16:00 ET (niezależnie od różnic DST USA vs UE)
+            expected_date = now_ny.date() if now_ny.hour >= 16 else (now_ny.date() - timedelta(days=1))
+        else:
+            # Giełdy europejskie zamykają się do 17:35 CET; fallback dla USA: 22:00 CET
+            close_hour_cet = 22 if market == "US" else 18
+            expected_date = now_cet.date() if now_cet.hour >= close_hour_cet else (now_cet.date() - timedelta(days=1))
         while expected_date.weekday() >= 5:
             expected_date -= timedelta(days=1)
         return expected_date
@@ -424,10 +431,17 @@ class ETFScanner:
         rsi_cfg = self.config.get("indicators", {}).get("rsi", {})
         rsi_oversold = float(rsi_cfg.get("oversold_level", 35.0))
         rsi_rebound = float(rsi_cfg.get("rebound_level", 30.0))
+        rebound_lookback = max(1, int(rsi_cfg.get("rebound_lookback", 2)))
 
-        crossed_30_up = (rsi_prev_val < rsi_rebound and rsi_val >= rsi_rebound) or (
-            rsi_prev2_val < rsi_rebound and rsi_prev_val >= rsi_rebound
-        )
+        rsi_series = df_ind["RSI_14"]
+        crossed_30_up = False
+        max_steps = min(rebound_lookback, len(rsi_series) - 1)
+        for offset in range(1, max_steps + 1):
+            curr_r = float(rsi_series.iloc[-offset])
+            prev_r = float(rsi_series.iloc[-(offset + 1)])
+            if prev_r < rsi_rebound and curr_r >= rsi_rebound:
+                crossed_30_up = True
+                break
         c1_oversold = bool((rsi_val < rsi_oversold) or crossed_30_up)
         rsi_status = (
             f"Odbicie ponad {rsi_rebound:g}"
@@ -440,9 +454,16 @@ class ETFScanner:
         )
 
         bb_touched = bool(low_curr <= (bb_lower * 1.002))
-        fibo_margin = self.config.get("indicators", {}).get("fibonacci", {}).get("margin_pct", 0.01)
+        fibo_cfg = self.config.get("indicators", {}).get("fibonacci", {})
+        fibo_margin = float(fibo_cfg.get("margin_pct", 0.01))
+        raw_key_levels = fibo_cfg.get("key_levels")
+        fibo_key_levels = (
+            tuple(f"{float(lvl):.3f}" for lvl in raw_key_levels)
+            if raw_key_levels
+            else None
+        )
         fibo_in_zone, fibo_level_key, fibo_target_price = indicators.is_in_fibo_support_zone(
-            low_curr, close_curr, fibo_levels, margin_pct=fibo_margin
+            low_curr, close_curr, fibo_levels, margin_pct=fibo_margin, key_levels=fibo_key_levels
         )
         c2_level = bool(bb_touched or fibo_in_zone)
 
@@ -485,9 +506,9 @@ class ETFScanner:
         use_atr_sl = risk_cfg.get("use_atr_sl", True)
         atr_sl_mult = float(risk_cfg.get("atr_sl_multiplier", 2.0))
         sl_buffer_pct = float(risk_cfg.get("sl_buffer_pct", 0.005))
-        max_sl_pct = float(risk_cfg.get("max_sl_distance_pct", 8.5))
+        max_sl_pct = float(risk_cfg.get("max_sl_distance_pct", 6.5))
         max_candle_pct = float(risk_cfg.get("max_candle_change_pct", 3.0))
-        min_rr_tp1 = float(risk_cfg.get("min_rr_to_tp1", 0.60))
+        min_rr_tp1 = float(risk_cfg.get("min_rr_to_tp1", 1.00))
         min_rr_tp2 = float(risk_cfg.get("min_rr_to_tp2", 1.40))
         req_uptrend = risk_cfg.get("require_uptrend_sma200", False)
 
@@ -536,7 +557,7 @@ class ETFScanner:
         tp1_pct = round(((tp1_price - close_curr) / close_curr) * 100.0, 2)
         tp2_pct = round(((tp2_price - close_curr) / close_curr) * 100.0, 2)
 
-        rr_tp1 = (tp1_price - close_curr) / risk
+        rr_tp1 = round((tp1_price - close_curr) / risk, 2)
         rr_tp2 = (tp2_price - close_curr) / risk
         rr_ratio = round(rr_tp2, 2)
 
@@ -545,7 +566,7 @@ class ETFScanner:
 
         sma_200 = float(curr["SMA_200"]) if "SMA_200" in curr and not np.isnan(curr["SMA_200"]) else None
         is_uptrend = bool(close_curr > sma_200) if sma_200 is not None else None
-        if req_uptrend and is_uptrend is False:
+        if req_uptrend and is_uptrend is not True:
             return None
 
         trend_status = (
@@ -651,7 +672,10 @@ class ETFScanner:
                 ai_verdict = {
                     "verdict": "BYPASS",
                     "veto_rule": "NONE",
+                    "confidence_score": 0,
                     "approval_reasons": [],
+                    "model": auditor.model_name,
+                    "thinking_level": auditor.thinking_level,
                     "actionable_plan": "Brak wykresu do audytu.",
                 }
 

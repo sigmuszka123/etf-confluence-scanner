@@ -6,7 +6,7 @@ Uruchamia proces skanowania po zamknięciu sesji giełdowej:
 2. Wczytuje konfigurację i bazę tickerów.
 3. Wykonuje skanowanie ilościowe (filtracja płynności + konfluencja + twarde filtry R:R).
 4. Generuje wykresy techniczne 1D (mplfinance).
-5. Poddaje zakwalifikowane setupy audytowi multimodalnego Agenta AI (Gemini 2.5 Flash).
+5. Poddaje zakwalifikowane setupy audytowi multimodalnego Agenta AI (Gemini 4 Hydrogen, thinking=HIGH).
 6. Wysyła alerty z wykresami na Telegram i sprząta pliki tymczasowe.
 """
 
@@ -23,6 +23,7 @@ from scanner import ETFScanner
 from notifier import TelegramNotifier
 from chart_generator import generate_candlestick_chart
 from ai_auditor import AIAuditor
+from execution import run_paper_trading_step, run_weekly_heartbeat
 
 logger = logging.getLogger("main")
 
@@ -105,6 +106,8 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Tryb testowy: brak realnych żądań HTTP do Telegrama")
     parser.add_argument("--test-alert", action="store_true", help="Wysyła przykładowy alert testowy w celu weryfikacji połączenia")
     parser.add_argument("--mock-data", action="store_true", help="Używa syntetycznych danych do testów bez dostępu do sieci")
+    parser.add_argument("--paper-dry-run", action="store_true", help="Uruchamia warstwę Alpaca Paper bez składania zleceń")
+    parser.add_argument("--heartbeat", action="store_true", help="Wysyła tygodniowy raport Heartbeat z Alpaca Paper na Telegram")
     args = parser.parse_args()
 
     # 1. Konfiguracja środowiska
@@ -127,6 +130,12 @@ def main() -> int:
         max_retries=tg_cfg.get("max_retries", 3),
         dry_run=is_dry_run
     )
+
+    # Obsługa flagi --heartbeat (cichy tygodniowy raport Alpaca Paper)
+    if args.heartbeat:
+        logger.info("Wysyłanie tygodniowego raportu Heartbeat (Alpaca Paper)...")
+        ok = run_weekly_heartbeat(notifier=notifier)
+        return 0 if ok else 1
 
     # Obsługa flagi testowej --test-alert
     if args.test_alert:
@@ -158,6 +167,8 @@ def main() -> int:
             "ai_review": {
                 "verdict": "PASS",
                 "confidence_score": 8,
+                "model": "gemini-4-hydrogen",
+                "thinking_level": "HIGH",
                 "market_structure": "Wyraźna obrona dołka HL (101.02) po listopadowym impulsie, odzyskanie SMA20",
                 "immediate_barrier": "109.09 (Górna wstęga Bollingera)",
                 "invalidation_level": "100.58 (Wybicie dołka świecy obrony)",
@@ -195,7 +206,18 @@ def main() -> int:
                     except Exception:
                         setup["chart_path"] = None
 
-                    ai_verdict = auditor.audit_setup(chart_file, setup) if setup.get("chart_path") else {"verdict": "BYPASS"}
+                    ai_verdict = (
+                        auditor.audit_setup(chart_file, setup)
+                        if setup.get("chart_path")
+                        else {
+                            "verdict": "BYPASS",
+                            "veto_rule": "NONE",
+                            "confidence_score": 0,
+                            "model": auditor.model_name,
+                            "thinking_level": auditor.thinking_level,
+                            "actionable_plan": "Brak wykresu do audytu.",
+                        }
+                    )
                     setup["ai_review"] = ai_verdict
                     if ai_verdict.get("verdict") in ["PASS", "BYPASS", "WATCHLIST"]:
                         qualified_setups.append(setup)
@@ -210,32 +232,52 @@ def main() -> int:
             "ℹ️ Brak setupów spełniających twarde kryteria ilościowe oraz wizualny audyt AI. "
             "Portfel chroniony przed pozycjami o ujemnym EV. Zero fałszywych alarmów."
         )
-        return 0
+    else:
+        logger.info("🚀 Zakwalifikowano %d setup(ów)! Rozpoczynam wysyłanie alertów...", len(qualified_setups))
 
-    logger.info("🚀 Zakwalifikowano %d setup(ów)! Rozpoczynam wysyłanie alertów...", len(qualified_setups))
+        for idx, setup in enumerate(qualified_setups, 1):
+            alert_msg = notifier.format_alert_message(setup)
+            chart_path = setup.get("chart_path")
 
-    for idx, setup in enumerate(qualified_setups, 1):
-        alert_msg = notifier.format_alert_message(setup)
-        chart_path = setup.get("chart_path")
+            # Priorytet: wyślij wykres z podpisem (send_photo), a jeśli brak wykresu: wyślij sam tekst
+            if chart_path and os.path.exists(chart_path):
+                sent = notifier.send_photo(photo_path=chart_path, caption=alert_msg)
+                # Higiena dysku: usunięcie pliku tymczasowego PNG po udanej lub nieudanej próbie
+                try:
+                    os.remove(chart_path)
+                    logger.debug("Usunięto plik tymczasowy wykresu: %s", chart_path)
+                except OSError as e:
+                    logger.warning("Nie udało się usunąć pliku %s: %s", chart_path, e)
+            else:
+                sent = notifier.send_message(alert_msg)
 
-        # Priorytet: wyślij wykres z podpisem (send_photo), a jeśli brak wykresu: wyślij sam tekst
-        if chart_path and os.path.exists(chart_path):
-            sent = notifier.send_photo(photo_path=chart_path, caption=alert_msg)
-            # Higiena dysku: usunięcie pliku tymczasowego PNG po udanej lub nieudanej próbie
-            try:
-                os.remove(chart_path)
-                logger.debug("Usunięto plik tymczasowy wykresu: %s", chart_path)
-            except OSError as e:
-                logger.warning("Nie udało się usunąć pliku %s: %s", chart_path, e)
+            if not sent:
+                logger.warning("Nie udało się dostarczyć alertu dla %s na Telegram.", setup.get("ticker"))
+
+            # Zabezpieczenie przed rate limitem Telegram API (30 wiadomości/sekundę)
+            if idx < len(qualified_setups):
+                time.sleep(1.0)
+
+    # 6. Izolowana warstwa egzekucji Alpaca Paper Trading (uruchamiana również gdy brak nowych setupów,
+    #    aby codziennie sprawdzać TimeStop = 20 sesji giełdowych)
+    exec_result = run_paper_trading_step(
+        config=scanner.config,
+        qualified_setups=qualified_setups,
+        tickers_df=tickers_df,
+        dry_run_override=args.paper_dry_run,
+    )
+    if exec_result.enabled:
+        if exec_result.error:
+            logger.error("Alpaca Paper Trading zakończony z błędem (skaner i Telegram nienaruszone): %s", exec_result.error)
         else:
-            sent = notifier.send_message(alert_msg)
-
-        if not sent:
-            logger.warning("Nie udało się dostarczyć alertu dla %s na Telegram.", setup.get("ticker"))
-
-        # Zabezpieczenie przed rate limitem Telegram API (30 wiadomości/sekundę)
-        if idx < len(qualified_setups):
-            time.sleep(1.0)
+            logger.info(
+                "Alpaca Paper summary | dry_run=%s | session_open=%s | timestop_closed=%d | orders=%d | rejected=%d",
+                exec_result.dry_run,
+                exec_result.market_session_open,
+                len(exec_result.time_stop_closed),
+                len(exec_result.submitted_orders),
+                len(exec_result.rejected_candidates),
+            )
 
     logger.info("=== [ZAKOŃCZONO SKANOWANIE POMYŚLNIE] ===")
     return 0

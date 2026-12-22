@@ -65,10 +65,11 @@ def calculate_rsi(series: pd.Series, window: int = 14) -> pd.Series:
     rs = avg_gain / avg_loss.replace(0.0, np.nan)
     rsi = 100.0 - (100.0 / (1.0 + rs))
     
-    # Obsługa przypadków brzegowych (brak strat = 100, brak zysków = 0)
+    # Obsługa przypadków brzegowych (płaska cena = 50, brak strat = 100, brak zysków = 0)
     rsi = rsi.fillna(50.0)
-    rsi = rsi.where(avg_loss != 0.0, 100.0)
-    rsi = rsi.where(avg_gain != 0.0, 0.0)
+    rsi = rsi.where(~((avg_loss == 0.0) & (avg_gain > 0.0)), 100.0)
+    rsi = rsi.where(~((avg_gain == 0.0) & (avg_loss > 0.0)), 0.0)
+    rsi = rsi.where(~((avg_gain == 0.0) & (avg_loss == 0.0)), 50.0)
     return rsi
 
 
@@ -208,26 +209,28 @@ def is_in_fibo_support_zone(
     low_price: float,
     close_price: float,
     fibo_levels: Dict[str, float],
-    margin_pct: float = 0.01
+    margin_pct: float = 0.01,
+    key_levels: Optional[Tuple[str, ...]] = None,
 ) -> Tuple[bool, Optional[str], Optional[float]]:
     """
     Sprawdza, czy dzisiejsza cena (Low lub Close) znajduje się w strefie wsparcia
-    Fibonacciego (margines +/- 1% wokół poziomu 0.500 lub 0.618).
+    Fibonacciego (margines +/- margin_pct wokół skonfigurowanych poziomów).
     
     Zwraca:
         (is_in_zone, level_name, level_price)
     """
-    for level_key in ["0.500", "0.618"]:
-        target_price = fibo_levels.get(level_key)
+    levels_to_check = list(key_levels) if key_levels else ["0.500", "0.618"]
+    for level_key in levels_to_check:
+        target_price = fibo_levels.get(str(level_key))
         if target_price is None or target_price <= 0:
             continue
         
         lower_bound = target_price * (1.0 - margin_pct)
         upper_bound = target_price * (1.0 + margin_pct)
 
-        # Sprawdzenie czy Low lub Close znajduje się w strefie +/- 1%
+        # Sprawdzenie czy Low lub Close znajduje się w strefie +/- margin_pct
         if (lower_bound <= low_price <= upper_bound) or (lower_bound <= close_price <= upper_bound):
-            return True, level_key, target_price
+            return True, str(level_key), target_price
 
     return False, None, None
 

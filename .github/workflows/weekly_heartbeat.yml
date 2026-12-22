@@ -1,0 +1,42 @@
+name: Weekly Alpaca Heartbeat
+
+on:
+  schedule:
+    # Każda niedziela o 18:00 UTC (19:00 CET zima / 20:00 CEST lato)
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-alpaca-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    name: Send Weekly Demo Heartbeat
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Send Heartbeat Report
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPACA_PAPER: 'true'
+        run: |
+          python main.py --heartbeat
