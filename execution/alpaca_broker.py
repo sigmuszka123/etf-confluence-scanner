@@ -69,7 +69,8 @@ class AlpacaPaperBroker:
         after_dt: datetime,
         symbols: Optional[List[str]] = None,
     ) -> List[Any]:
-        from alpaca.trading.enums import QueryOrderStatus, Sort  # type: ignore
+        from alpaca.common.enums import Sort  # type: ignore
+        from alpaca.trading.enums import QueryOrderStatus  # type: ignore
         from alpaca.trading.requests import GetOrdersRequest  # type: ignore
 
         kwargs: Dict[str, Any] = {
