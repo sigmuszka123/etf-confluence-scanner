@@ -22,6 +22,7 @@ class OrderCandidate:
     notional_value: float
     risk_amount: float
     last_bar_date: str = ""
+    score: int = 0
 
 
 @dataclass(frozen=True)

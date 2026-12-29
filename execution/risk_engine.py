@@ -123,8 +123,8 @@ class RiskEngine:
         entries_today: int = 0,
     ) -> RiskDecision:
         """
-        Filter, sort by highest `rr_tp1`, enforce portfolio/sector/idempotency limits,
-        and size eligible US setups.
+        Filter, sort by (-ai_confidence, -score, +rr_tp1, ticker), enforce
+        portfolio/sector/idempotency limits, and size eligible US setups.
         """
         decision = RiskDecision()
         blocked_symbols = {
@@ -211,6 +211,11 @@ class RiskEngine:
                 decision.rejected.append({"ticker": ticker, "reason": f"SL_PCT_{sl_pct:.2f}_GT_{self.max_sl_pct:.2f}"})
                 continue
 
+            try:
+                score = int(setup.get("score") or 0)
+            except (TypeError, ValueError):
+                score = 0
+
             eligible_raw.append(
                 {
                     "setup": setup,
@@ -223,14 +228,16 @@ class RiskEngine:
                     "tp1_price": tp1_price_r,
                     "rr_tp1": round(rr_tp1, 2),
                     "confidence": confidence,
+                    "score": score,
                     "sector": str(setup.get("sector", "")).strip() or "UNKNOWN",
                     "last_bar_date": str(setup.get("last_bar_date", "")),
                 }
             )
 
-        # Deterministic tie-breaking: highest rr_tp1, then highest AI confidence, then ticker
+        # Deterministic tie-breaking: highest AI confidence, then highest confluence score,
+        # then LOWER rr_tp1 (1.0-1.5 beats >1.5 in 8Y US Mean Reversion backtest), then ticker
         eligible_raw.sort(
-            key=lambda x: (-x["rr_tp1"], -x["confidence"], x["ticker"])
+            key=lambda x: (-x["confidence"], -x["score"], x["rr_tp1"], x["ticker"])
         )
 
         daily_remaining = max(0, self.max_daily_entries - int(entries_today))
@@ -290,6 +297,7 @@ class RiskEngine:
                 notional_value=notional,
                 risk_amount=risk_amount,
                 last_bar_date=item["last_bar_date"],
+                score=item["score"],
             )
             decision.accepted.append(candidate)
             blocked_symbols.add(broker_symbol)

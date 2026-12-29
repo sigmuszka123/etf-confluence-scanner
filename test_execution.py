@@ -27,6 +27,7 @@ def _make_setup(
     rr_tp1: float = 1.6,
     verdict: str = "PASS",
     confidence: int = 8,
+    score: int = 0,
 ):
     return {
         "ticker": ticker,
@@ -37,6 +38,7 @@ def _make_setup(
         "sl_pct": sl_pct,
         "tp1_price": tp1_price,
         "rr_tp1": rr_tp1,
+        "score": score,
         "last_bar_date": "2026-12-21",
         "ai_review": {
             "verdict": verdict,
@@ -239,12 +241,12 @@ class TestRiskEngine(unittest.TestCase):
         self.assertEqual(reasons["MSFT"], "ALREADY_OPEN_OR_PENDING")
         self.assertEqual(reasons["BF-B"], "ALREADY_OPEN_OR_PENDING")
 
-    def test_sorts_by_rr_tp1_and_enforces_daily_and_sector_caps(self):
+    def test_sorts_by_confidence_score_low_rr_and_enforces_caps(self):
         setups = [
-            _make_setup("T1", sector="Tech", rr_tp1=1.2),
-            _make_setup("T2", sector="Tech", rr_tp1=2.1),
-            _make_setup("F1", sector="Finance", rr_tp1=1.8),
-            _make_setup("H1", sector="Health", rr_tp1=1.5),
+            _make_setup("LOWRR", sector="Tech", rr_tp1=1.2, confidence=8, score=3),
+            _make_setup("HIGHRR", sector="Tech", rr_tp1=2.1, confidence=8, score=3),
+            _make_setup("HIGHSCORE", sector="Finance", rr_tp1=1.9, confidence=8, score=4),
+            _make_setup("BESTAI", sector="Health", rr_tp1=2.0, confidence=9, score=3),
         ]
         decision = self.engine.select_candidates(
             setups=setups,
@@ -252,8 +254,38 @@ class TestRiskEngine(unittest.TestCase):
             open_position_symbols=[],
             open_order_symbols=[],
         )
-        # Highest rr_tp1: T2 (2.1), then F1 (1.8); T1 blocked by sector & daily; H1 blocked by max_daily_entries=2
-        self.assertEqual([c.ticker for c in decision.accepted], ["T2", "F1"])
+        # Order: BESTAI (AI=9), HIGHSCORE (AI=8, score=4), LOWRR (AI=8, score=3, rr=1.2), HIGHRR (AI=8, score=3, rr=2.1)
+        # max_daily_entries=2 selects BESTAI and HIGHSCORE
+        self.assertEqual([c.ticker for c in decision.accepted], ["BESTAI", "HIGHSCORE"])
+        self.assertEqual([c.score for c in decision.accepted], [3, 4])
+
+    def test_tie_break_prefers_lower_rr_tp1_over_higher_rr_tp1(self):
+        engine = RiskEngine(
+            {
+                "min_ai_confidence": 8,
+                "min_rr_tp1": 1.0,
+                "max_sl_pct": 6.5,
+                "max_open_positions": 5,
+                "max_daily_entries": 2,
+                "max_per_sector": 1,
+            }
+        )
+        # Same AI confidence (8) and missing score (defaults to 0) -> lower rr_tp1 must win
+        s_low = _make_setup("LOWRR", sector="Tech", rr_tp1=1.2, confidence=8)
+        s_low.pop("score")
+        s_high = _make_setup("HIGHRR", sector="Tech", rr_tp1=2.1, confidence=8)
+        s_high.pop("score")
+        s_mid = _make_setup("MIDRR", sector="Energy", rr_tp1=1.5, confidence=8)
+        s_mid.pop("score")
+
+        decision = engine.select_candidates(
+            setups=[s_high, s_mid, s_low],
+            equity=100000.0,
+            open_position_symbols=[],
+            open_order_symbols=[],
+        )
+        self.assertEqual([c.ticker for c in decision.accepted], ["LOWRR", "MIDRR"])
+        self.assertEqual([c.score for c in decision.accepted], [0, 0])
 
     def test_placeholder_usa_sector_does_not_collapse_portfolio(self):
         setups = [
@@ -266,7 +298,8 @@ class TestRiskEngine(unittest.TestCase):
             open_position_symbols=[],
             open_order_symbols=[],
         )
-        self.assertEqual([c.ticker for c in decision.accepted], ["AAPL", "NVDA"])
+        # Lower rr_tp1 ranks first under (-ai_confidence, -score, +rr_tp1, ticker)
+        self.assertEqual([c.ticker for c in decision.accepted], ["NVDA", "AAPL"])
 
 
 class TestExecutionRunner(unittest.TestCase):

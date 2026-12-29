@@ -437,11 +437,13 @@ class ConfluenceBacktester:
         asset_filter: str = "all",
         regime_filter: str = "none",
         regime_ticker: str = "SPY",
+        respect_min_score: bool = False,
     ):
         self.config_path = config_path
         self.cache_dir = cache_dir
         self.tickers_file = tickers_file
         self.min_score = min_score
+        self.respect_min_score = respect_min_score
         self.time_stop = time_stop
         self.sl_buffer_pct = sl_buffer_pct
         self.lookback_window = lookback_window
@@ -481,9 +483,10 @@ class ConfluenceBacktester:
             return
         
         # Scoring
-        cfg_score = self.config.get("scoring", {}).get("min_criteria_required")
-        if cfg_score is not None:
-            self.min_score = int(cfg_score)
+        if not self.respect_min_score:
+            cfg_score = self.config.get("scoring", {}).get("min_criteria_required")
+            if cfg_score is not None:
+                self.min_score = int(cfg_score)
 
         # Risk
         cfg_risk = self.config.get("risk_management", {})
@@ -814,7 +817,11 @@ class ConfluenceBacktester:
         rvol_threshold = float(ind_cfg.get("rvol", {}).get("absorption_threshold", 1.4))
         fibo_window = int(ind_cfg.get("fibonacci", {}).get("lookback_window", self.lookback_window))
         fibo_margin = float(ind_cfg.get("fibonacci", {}).get("margin_pct", 0.01))
-        min_required_score = int(self.config.get("scoring", {}).get("min_criteria_required", self.min_score))
+        min_required_score = (
+            int(self.min_score)
+            if self.respect_min_score
+            else int(self.config.get("scoring", {}).get("min_criteria_required", self.min_score))
+        )
 
         trades: List[Trade] = []
         t = warmup
@@ -1280,6 +1287,10 @@ class ConfluenceBacktester:
             return (is_non_liquid_eu, -x.score, -x.rr_tp1, x.ticker)
         if self.sort_mode == "rr_score":
             return (is_non_liquid_eu, -x.rr_tp1, -x.score, x.ticker)
+        if self.sort_mode == "rr_asc_score":
+            return (is_non_liquid_eu, x.rr_tp1, -x.score, x.ticker)
+        if self.sort_mode == "score_rr_asc":
+            return (is_non_liquid_eu, -x.score, x.rr_tp1, x.ticker)
         raise ValueError(f"Nieznany sort_mode: {self.sort_mode}")
 
     def apply_portfolio_constraints(self, all_trades: List[Trade]) -> List[Trade]:
@@ -1443,7 +1454,8 @@ def main() -> None:
     parser.add_argument("--tickers", type=str, default="tickers.csv", help="Ścieżka do pliku CSV z tickerami.")
     parser.add_argument("--cache-dir", type=str, default="data_cache", help="Folder lokalnego cache'u danych.")
     parser.add_argument("--config", type=str, default="config.yaml", help="Ścieżka do pliku konfiguracyjnego YAML.")
-    parser.add_argument("--min-score", type=int, default=4, help="Minimalna siła setupu konfluencji (domyślnie 4).")
+    parser.add_argument("--min-score", type=int, default=None, help="Minimalna siła setupu konfluencji (nadpisuje config.yaml; gdy pominięte, używa config.yaml).")
+    parser.add_argument("--respect-min-score", action="store_true", help="Wymuś użycie --min-score zamiast scoring.min_criteria_required z config.yaml.")
     parser.add_argument("--time-stop", type=int, default=20, help="Maksymalny czas trwania pozycji w dniach (domyślnie 20).")
     parser.add_argument("--fee-pct", type=float, default=0.0005, help="Prowizja na stronę (domyślnie 0.0005 = 0.05%%).")
     parser.add_argument("--slippage-pct", type=float, default=0.0005, help="Poślizg/spread na stronę (domyślnie 0.0005 = 0.05%%).")
@@ -1451,7 +1463,7 @@ def main() -> None:
     parser.add_argument("--max-per-sector", type=int, default=2, help="Maks. liczba pozycji w jednym sektorze (domyślnie 2).")
     parser.add_argument("--max-daily", type=int, default=3, help="Maks. liczba nowych wejść dziennie (domyślnie 3).")
     parser.add_argument("--exit-mode", type=str, choices=["split_tp1_tp2", "tp1_only"], default="split_tp1_tp2", help="Tryb wyjścia: split_tp1_tp2 (50/50) lub tp1_only (100%% na TP1 jak Alpaca Paper).")
-    parser.add_argument("--sort-mode", type=str, choices=["legacy", "score_rr", "rr_score"], default="legacy", help="Tryb sortowania kandydatów w portfelu: legacy (-score,-rvol), score_rr (-score,-rr_tp1), rr_score (-rr_tp1,-score jak risk_engine.py).")
+    parser.add_argument("--sort-mode", type=str, choices=["legacy", "score_rr", "rr_score", "rr_asc_score", "score_rr_asc"], default="legacy", help="Tryb sortowania kandydatów w portfelu: legacy (-score,-rvol), score_rr (-score,-rr_tp1), rr_score (-rr_tp1,-score), rr_asc_score (+rr_tp1,-score), score_rr_asc (-score,+rr_tp1).")
     parser.add_argument("--asset-filter", type=str, choices=["all", "equity_only", "etf_only", "us_equity_only", "us_all"], default="all", help="Filtr uniwersum aktywów (domyślnie all).")
     parser.add_argument("--regime-filter", type=str, choices=["none", "sma50", "sma200", "sma50_and_200", "sma50_gt_sma200"], default="none", help="Przyczynowy filtr reżimu rynku na dzień sygnału T (domyślnie none).")
     parser.add_argument("--regime-ticker", type=str, default="SPY", help="Benchmark dla filtra reżimu rynku (domyślnie SPY; offline np. CSPX.L).")
@@ -1468,11 +1480,12 @@ def main() -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
     )
 
+    respect_min = args.respect_min_score or (args.min_score is not None)
     backtester = ConfluenceBacktester(
         config_path=args.config,
         cache_dir=args.cache_dir,
         tickers_file=args.tickers,
-        min_score=args.min_score,
+        min_score=args.min_score if args.min_score is not None else 4,
         time_stop=args.time_stop,
         fee_pct=args.fee_pct,
         slippage_pct=args.slippage_pct,
@@ -1485,6 +1498,7 @@ def main() -> None:
         asset_filter=args.asset_filter,
         regime_filter=args.regime_filter,
         regime_ticker=args.regime_ticker,
+        respect_min_score=respect_min,
     )
 
     result = backtester.run(limit=args.limit)
