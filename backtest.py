@@ -68,6 +68,7 @@ class Trade:
     score: int
     rvol: float = 0.0
     rsi_14: float = 50.0
+    rr_tp1: float = 0.0
     asset_type: str = "ETF"     # 'ETF' lub 'Equity'
     
     # Stan i wynik transakcji
@@ -379,7 +380,10 @@ class BacktestResult:
                 "ticker": t.ticker,
                 "name": t.name,
                 "sector": t.sector,
+                "asset_type": t.asset_type,
                 "score": t.score,
+                "rvol": round(t.rvol, 4),
+                "rr_tp1": round(t.rr_tp1, 4),
                 "signal_date": t.signal_date,
                 "entry_date": t.entry_date,
                 "entry_price": t.entry_price,
@@ -429,6 +433,10 @@ class ConfluenceBacktester:
         max_daily_entries: Optional[int] = 3,
         exit_mode: str = "split_tp1_tp2",
         fixed_notional_usd: float = 1000.0,
+        sort_mode: str = "legacy",
+        asset_filter: str = "all",
+        regime_filter: str = "none",
+        regime_ticker: str = "SPY",
     ):
         self.config_path = config_path
         self.cache_dir = cache_dir
@@ -448,6 +456,10 @@ class ConfluenceBacktester:
         self.max_daily_entries = max_daily_entries
         self.exit_mode = exit_mode
         self.fixed_notional_usd = float(fixed_notional_usd)
+        self.sort_mode = sort_mode
+        self.asset_filter = asset_filter
+        self.regime_filter = regime_filter
+        self.regime_ticker = regime_ticker.strip().upper()
         
         # Wczytanie konfiguracji jeśli dostępna
         self.config = self._load_config()
@@ -983,6 +995,7 @@ class ConfluenceBacktester:
                 score=score,
                 rvol=rvol_val,
                 rsi_14=rsi_val,
+                rr_tp1=rr_tp1,
                 asset_type=asset_type
             )
 
@@ -1118,8 +1131,156 @@ class ConfluenceBacktester:
         return trades
 
     # ----------------------------------------------------------------------------------
+    # FILTR REŻIMU RYNKU I KLASY AKTYWÓW (CAUSAL, BRAK LOOKAHEAD BIAS)
+    # ----------------------------------------------------------------------------------
+
+    def load_regime_indicators(
+        self,
+        ticker: Optional[str] = None,
+        period: str = "3y",
+    ) -> Optional[pd.DataFrame]:
+        """
+        Ładuje serię czasową benchmarku reżimu (domyślnie SPY) z lokalnego cache
+        lub pobiera w pamięci przez yfinance (3y, aby SMA200 było pełne od startu backtestu).
+        Nie zapisuje nieśledzonych plików do data_cache/.
+        """
+        symbol = (ticker or self.regime_ticker).strip().upper()
+        df = self._read_from_cache(symbol)
+
+        if (df is None or len(df) < 250) and HAS_YFINANCE:
+            try:
+                raw = yf.download(
+                    tickers=symbol,
+                    period=period,
+                    interval="1d",
+                    auto_adjust=True,
+                    progress=False,
+                )
+                if raw is not None and not raw.empty:
+                    if isinstance(raw.columns, pd.MultiIndex):
+                        raw = raw.droplevel(1, axis=1)
+                    norm = self._normalize_dataframe(raw)
+                    if norm is not None:
+                        df = norm
+            except Exception as e:
+                logger.warning("Nie udało się pobrać serii reżimu %s przez yfinance: %s", symbol, e)
+
+        if df is None or df.empty:
+            return None
+
+        idx = pd.to_datetime(df.index)
+        if getattr(idx, "tz", None) is not None:
+            idx = idx.tz_localize(None)
+        close = df["Close"].copy()
+        close.index = idx.normalize()
+        close = close.groupby(level=0).last().sort_index()
+
+        reg_df = pd.DataFrame({"Close": close})
+        reg_df["SMA_50"] = reg_df["Close"].rolling(50, min_periods=50).mean()
+        reg_df["SMA_200"] = reg_df["Close"].rolling(200, min_periods=200).mean()
+        return reg_df
+
+    @staticmethod
+    def filter_trades_by_asset(trades: List[Trade], asset_filter: str) -> List[Trade]:
+        """Filtruje listę transakcji według wybranego uniwersum aktywów."""
+        if asset_filter == "all":
+            return trades
+        if asset_filter == "equity_only":
+            return [tr for tr in trades if tr.asset_type == "Equity"]
+        if asset_filter == "etf_only":
+            return [tr for tr in trades if tr.asset_type == "ETF"]
+        if asset_filter == "us_equity_only":
+            return [tr for tr in trades if "." not in tr.ticker and tr.asset_type == "Equity"]
+        if asset_filter == "us_all":
+            return [tr for tr in trades if "." not in tr.ticker]
+        raise ValueError(f"Nieznany asset_filter: {asset_filter}")
+
+    @staticmethod
+    def filter_trades_by_regime(
+        trades: List[Trade],
+        regime_df: Optional[pd.DataFrame],
+        regime_filter: str,
+    ) -> List[Trade]:
+        """
+        Filtruje sygnały według reżimu rynku na dzień sygnału T (strictly causal:
+        ostatnia dostępna sesja benchmarku <= signal_date). Zero Lookahead Bias.
+        """
+        if regime_filter == "none":
+            return trades
+        if regime_df is None or regime_df.empty:
+            raise RuntimeError(
+                f"Brak danych benchmarku dla filtra reżimu '{regime_filter}'."
+            )
+
+        dates = regime_df.index
+        close_arr = regime_df["Close"].values
+        sma50_arr = regime_df["SMA_50"].values
+        sma200_arr = regime_df["SMA_200"].values
+
+        kept: List[Trade] = []
+        skipped_nan = 0
+        for tr in trades:
+            sig_dt = pd.Timestamp(tr.signal_date)
+            if sig_dt.tzinfo is not None:
+                sig_dt = sig_dt.tz_localize(None)
+            sig_dt = sig_dt.normalize()
+
+            pos = int(dates.searchsorted(sig_dt, side="right")) - 1
+            if pos < 0:
+                skipped_nan += 1
+                continue
+
+            c = close_arr[pos]
+            s50 = sma50_arr[pos]
+            s200 = sma200_arr[pos]
+
+            if regime_filter == "sma50":
+                if np.isnan(s50):
+                    skipped_nan += 1
+                    continue
+                ok = c > s50
+            elif regime_filter == "sma200":
+                if np.isnan(s200):
+                    skipped_nan += 1
+                    continue
+                ok = c > s200
+            elif regime_filter == "sma50_and_200":
+                if np.isnan(s50) or np.isnan(s200):
+                    skipped_nan += 1
+                    continue
+                ok = (c > s50) and (c > s200)
+            elif regime_filter == "sma50_gt_sma200":
+                if np.isnan(s50) or np.isnan(s200):
+                    skipped_nan += 1
+                    continue
+                ok = s50 > s200
+            else:
+                raise ValueError(f"Nieznany regime_filter: {regime_filter}")
+
+            if ok:
+                kept.append(tr)
+
+        if skipped_nan > 0:
+            logger.warning(
+                "Filtr reżimu '%s': pominięto %d sygnałów z powodu braku historii SMA benchmarku.",
+                regime_filter, skipped_nan,
+            )
+        return kept
+
+    # ----------------------------------------------------------------------------------
     # SYMULATOR PORTFELA (PORTFOLIO RISK & CORRELATION MANAGEMENT)
     # ----------------------------------------------------------------------------------
+
+    def _sort_key(self, x: Trade):
+        """Klucz sortowania kandydatów na dany dzień wejścia."""
+        is_non_liquid_eu = 0 if ("." not in x.ticker or "ETF" in x.name.upper() or "ETC" in x.name.upper()) else 1
+        if self.sort_mode == "legacy":
+            return (is_non_liquid_eu, -x.score, -x.rvol)
+        if self.sort_mode == "score_rr":
+            return (is_non_liquid_eu, -x.score, -x.rr_tp1, x.ticker)
+        if self.sort_mode == "rr_score":
+            return (is_non_liquid_eu, -x.rr_tp1, -x.score, x.ticker)
+        raise ValueError(f"Nieznany sort_mode: {self.sort_mode}")
 
     def apply_portfolio_constraints(self, all_trades: List[Trade]) -> List[Trade]:
         """
@@ -1127,7 +1288,7 @@ class ConfluenceBacktester:
         1. Limit maksymalnej liczby otwartych pozycji naraz (max_open_positions).
         2. Limit pozycji z tego samego sektora (max_per_sector) - ochrona przed korelacją.
         3. Limit nowych wejść w jednym dniu (max_daily_entries) - ochrona przed dniem krachu.
-        4. Ranking jakościowy: przy nadmiarze sygnałów wybiera setupy o najwyższym Score i RVol.
+        4. Ranking jakościowy wg sort_mode (legacy: Score/RVol, score_rr: Score/RR_TP1, rr_score: RR_TP1/Score).
         """
         if (
             self.max_open_positions is None
@@ -1151,17 +1312,8 @@ class ConfluenceBacktester:
                 if pos.exit_date is not None and pos.exit_date > current_date
             ]
 
-            
-            # 2. Sortowanie kandydatów: preferuj płynne rynki (USA i ETF przed rynkami lokalnymi z kropką),
-            # a następnie najwyższy Score konfluencji oraz najwyższy względny wolumen (RVol)
-            candidates = sorted(
-                by_date[current_date],
-                key=lambda x: (
-                    0 if ("." not in x.ticker or "ETF" in x.name.upper() or "ETC" in x.name.upper()) else 1,
-                    -x.score,
-                    -x.rvol
-                )
-            )
+            # 2. Sortowanie kandydatów wg wybranego trybu rankingu
+            candidates = sorted(by_date[current_date], key=self._sort_key)
 
             daily_opened = 0
             for cand in candidates:
@@ -1218,12 +1370,29 @@ class ConfluenceBacktester:
             ticker_trades = self.simulate_ticker(ticker, name, sector, df)
             raw_trades.extend(ticker_trades)
 
-        # Nałożenie ograniczeń portfelowych (ochrona przed korelacją i nadmiernym lewarem)
-        final_trades = self.apply_portfolio_constraints(raw_trades)
-        if len(final_trades) < len(raw_trades):
+        # Zastosowanie filtra klasy aktywów (np. equity_only) oraz filtra reżimu rynku (np. SPY > SMA50/200)
+        filtered_trades = self.filter_trades_by_asset(raw_trades, self.asset_filter)
+        if len(filtered_trades) < len(raw_trades):
             logger.info(
-                "Filtr portfelowy: zaakceptowano %d z %d sygnałów (MaxPos=%s, MaxSector=%s, MaxDaily=%s).",
-                len(final_trades), len(raw_trades),
+                "Filtr aktywów (%s): %d z %d sygnałów.",
+                self.asset_filter, len(filtered_trades), len(raw_trades),
+            )
+
+        if self.regime_filter != "none":
+            regime_df = self.load_regime_indicators(self.regime_ticker)
+            before_regime = len(filtered_trades)
+            filtered_trades = self.filter_trades_by_regime(filtered_trades, regime_df, self.regime_filter)
+            logger.info(
+                "Filtr reżimu (%s %s): %d z %d sygnałów.",
+                self.regime_ticker, self.regime_filter, len(filtered_trades), before_regime,
+            )
+
+        # Nałożenie ograniczeń portfelowych (ochrona przed korelacją i nadmiernym lewarem)
+        final_trades = self.apply_portfolio_constraints(filtered_trades)
+        if len(final_trades) < len(filtered_trades):
+            logger.info(
+                "Filtr portfelowy (%s): zaakceptowano %d z %d sygnałów (MaxPos=%s, MaxSector=%s, MaxDaily=%s).",
+                self.sort_mode, len(final_trades), len(filtered_trades),
                 self.max_open_positions, self.max_per_sector, self.max_daily_entries
             )
 
@@ -1236,7 +1405,7 @@ class ConfluenceBacktester:
         result.print_summary(elapsed_sec=elapsed, total_tickers=len(market_data))
 
         # Osobne testy portfelowe (bez konkurencji innych klas aktywów)
-        etf_raw = [tr for tr in raw_trades if ("ETF" in tr.name.upper() or "ETC" in tr.name.upper())]
+        etf_raw = [tr for tr in filtered_trades if tr.asset_type == "ETF"]
         etf_final = self.apply_portfolio_constraints(etf_raw)
         etf_m = BacktestResult(
             etf_final,
@@ -1245,7 +1414,7 @@ class ConfluenceBacktester:
         ).metrics
         etf_pf = f"{etf_m.profit_factor:.2f}" if etf_m.profit_factor != float("inf") else "INF"
 
-        us_raw = [tr for tr in raw_trades if "." not in tr.ticker]
+        us_raw = [tr for tr in filtered_trades if "." not in tr.ticker]
         us_final = self.apply_portfolio_constraints(us_raw)
         us_m = BacktestResult(
             us_final,
@@ -1282,6 +1451,10 @@ def main() -> None:
     parser.add_argument("--max-per-sector", type=int, default=2, help="Maks. liczba pozycji w jednym sektorze (domyślnie 2).")
     parser.add_argument("--max-daily", type=int, default=3, help="Maks. liczba nowych wejść dziennie (domyślnie 3).")
     parser.add_argument("--exit-mode", type=str, choices=["split_tp1_tp2", "tp1_only"], default="split_tp1_tp2", help="Tryb wyjścia: split_tp1_tp2 (50/50) lub tp1_only (100%% na TP1 jak Alpaca Paper).")
+    parser.add_argument("--sort-mode", type=str, choices=["legacy", "score_rr", "rr_score"], default="legacy", help="Tryb sortowania kandydatów w portfelu: legacy (-score,-rvol), score_rr (-score,-rr_tp1), rr_score (-rr_tp1,-score jak risk_engine.py).")
+    parser.add_argument("--asset-filter", type=str, choices=["all", "equity_only", "etf_only", "us_equity_only", "us_all"], default="all", help="Filtr uniwersum aktywów (domyślnie all).")
+    parser.add_argument("--regime-filter", type=str, choices=["none", "sma50", "sma200", "sma50_and_200", "sma50_gt_sma200"], default="none", help="Przyczynowy filtr reżimu rynku na dzień sygnału T (domyślnie none).")
+    parser.add_argument("--regime-ticker", type=str, default="SPY", help="Benchmark dla filtra reżimu rynku (domyślnie SPY; offline np. CSPX.L).")
     parser.add_argument("--fixed-notional", type=float, default=1000.0, help="Stała kwota USD inwestowana w każdy sygnał do raportu miesięcznego (domyślnie 1000).")
     parser.add_argument("--unconstrained", action="store_true", help="Wyłącz limity portfela (testuj wszystkie sygnały).")
     parser.add_argument("--limit", type=int, default=None, help="Opcjonalny limit liczby testowanych instrumentów.")
@@ -1308,6 +1481,10 @@ def main() -> None:
         max_daily_entries=None if args.unconstrained else args.max_daily,
         exit_mode=args.exit_mode,
         fixed_notional_usd=args.fixed_notional,
+        sort_mode=args.sort_mode,
+        asset_filter=args.asset_filter,
+        regime_filter=args.regime_filter,
+        regime_ticker=args.regime_ticker,
     )
 
     result = backtester.run(limit=args.limit)
