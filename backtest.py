@@ -78,6 +78,7 @@ class Trade:
     tp1_hit: bool = False
     tp1_date: Optional[pd.Timestamp] = None
     r_multiple: float = 0.0     # Wynik końcowy w jednostkach R (po kosztach)
+    return_pct: float = 0.0     # Wynik procentowy pozycji (po kosztach, np. 0.045 = +4.5%)
 
 
 # ======================================================================================
@@ -116,19 +117,30 @@ class BacktestMetrics:
     # Rozkład powodów zamknięcia
     exit_counts: Dict[str, int] = field(default_factory=dict)
     
-    # Rozbicie wg klas aktywów (ETF vs Akcje) oraz wg lat (Out-of-Sample / Stabilność w czasie)
+    # Rozbicie wg klas aktywów (ETF vs Akcje), wg lat oraz miesięcznie (stałe $1,000 notional)
     by_asset_type: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     by_year: Dict[int, Dict[str, Any]] = field(default_factory=dict)
+    by_month_notional: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
 
 class BacktestResult:
     """Kontener wyników symulacji z metodami analitycznymi i prezentacyjnymi."""
 
-    def __init__(self, trades: List[Trade], initial_capital: float = 100000.0, risk_per_trade_pct: float = 0.01):
+    def __init__(
+        self,
+        trades: List[Trade],
+        initial_capital: float = 100000.0,
+        risk_per_trade_pct: float = 0.01,
+        fixed_notional_usd: float = 1000.0,
+        exit_mode: str = "split_tp1_tp2",
+    ):
         self.trades = sorted(trades, key=lambda t: t.exit_date if t.exit_date is not None else t.entry_date)
         self.initial_capital = initial_capital
         self.risk_per_trade_pct = risk_per_trade_pct
+        self.fixed_notional_usd = float(fixed_notional_usd)
+        self.exit_mode = exit_mode
         self.metrics = self._calculate_metrics()
+        self.metrics.by_month_notional = self._compute_monthly_notional_stats()
 
     def _calculate_metrics(self) -> BacktestMetrics:
         m = BacktestMetrics()
@@ -246,17 +258,58 @@ class BacktestResult:
 
         return m
 
+    def _compute_monthly_notional_stats(self) -> Dict[str, Dict[str, Any]]:
+        """Grupuje wyniki miesiąc po miesiącu (wg daty zamknięcia) dla stałej kwoty pozycji (np. $1,000)."""
+        if not self.trades:
+            return {}
+
+        buckets: Dict[str, List[Trade]] = {}
+        for t in self.trades:
+            ref_dt = t.exit_date if t.exit_date is not None else t.entry_date
+            if ref_dt is None:
+                continue
+            month_key = pd.Timestamp(ref_dt).strftime("%Y-%m")
+            buckets.setdefault(month_key, []).append(t)
+
+        monthly: Dict[str, Dict[str, Any]] = {}
+        cumulative_usd = 0.0
+        for month_key in sorted(buckets.keys()):
+            sub = buckets[month_key]
+            pnls = np.array([self.fixed_notional_usd * t.return_pct for t in sub], dtype=float)
+            rets_pct = np.array([t.return_pct * 100.0 for t in sub], dtype=float)
+            r_vals = np.array([t.r_multiple for t in sub], dtype=float)
+            wins = int(np.sum(pnls > 0.0))
+            month_pnl = float(np.sum(pnls))
+            cumulative_usd += month_pnl
+            monthly[month_key] = {
+                "n": len(sub),
+                "wins": wins,
+                "win_rate": (wins / len(sub)) * 100.0 if sub else 0.0,
+                "pnl_usd": round(month_pnl, 2),
+                "avg_return_pct": round(float(np.mean(rets_pct)), 2),
+                "avg_r": round(float(np.mean(r_vals)), 2),
+                "best_usd": round(float(np.max(pnls)), 2),
+                "worst_usd": round(float(np.min(pnls)), 2),
+                "cumulative_usd": round(cumulative_usd, 2),
+            }
+        return monthly
+
     def print_summary(self, elapsed_sec: float = 0.0, total_tickers: int = 0) -> None:
         """Drukuje w konsoli czytelny, profesjonalny raport w formacie Quant Summary."""
         m = self.metrics
         pf_str = f"{m.profit_factor:.2f}" if m.profit_factor != float("inf") else "INF (Brak strat)"
+        mode_desc = (
+            "100% TP1 @ SMA20/UpperBB (brak TP2, jak Alpaca Paper)"
+            if self.exit_mode == "tp1_only"
+            else "50% TP1 @ SMA20/UpperBB + 50% TP2 @ 60d High (SL->BE)"
+        )
 
         print("\n" + "=" * 88)
         print("      ETF & EQUITY CONFLUENCE SCANNER — RAPORT TESTOWANIA WSTECZNEGO (1:1 SCANNER)")
         print("=" * 88)
         print(f" Liczba przeanalizowanych tickerów:  {total_tickers:,}")
         print(f" Czas wykonania symulacji:           {elapsed_sec:.2f} s")
-        print(f" Model egzekucji i zarządzania:      Wejście @ Open(T+1) | SL pod formacją/Fibo | TP1 @ SMA20/UpperBB | TP2 @ 60d High")
+        print(f" Model egzekucji i wyjścia:          Wejście @ Open(T+1) | SL ATR/Struktura | {mode_desc}")
         print("-" * 88)
         print(" GŁÓWNE METRYKI ILOŚCIOWE (KLUCZOWE WYMAGANIA PROJEKTU):")
         print("-" * 88)
@@ -295,6 +348,27 @@ class BacktestResult:
             for year, stats in m.by_year.items():
                 pf_s = f"{stats['profit_factor']:.2f}" if stats['profit_factor'] != float("inf") else "INF"
                 print(f"  • Rok {year}:         N={stats['n']:>4d} | Win Rate: {stats['win_rate']:>5.1f}% | Avg R: {stats['avg_r']:>+5.2f} R | Profit Factor: {pf_s:>5s}")
+
+        if m.by_month_notional:
+            print("-" * 88)
+            print(f" RAPORT MIESIĘCZNY (STAŁE ${self.fixed_notional_usd:,.0f} INWESTOWANE W KAŻDY SYGNAŁ, PO KOSZTACH):")
+            print("-" * 88)
+            print(
+                f"  {'Miesiąc':<8s} | {'N':>3s} | {'WR%':>5s} | {'P&L ($)':>10s} | "
+                f"{'Avg%':>6s} | {'AvgR':>6s} | {'Best($)':>8s} | {'Worst($)':>8s} | {'Kumul.($)':>10s}"
+            )
+            print("  " + "-" * 84)
+            total_pnl = 0.0
+            for month_key, st in m.by_month_notional.items():
+                total_pnl = st["cumulative_usd"]
+                print(
+                    f"  {month_key:<8s} | {st['n']:>3d} | {st['win_rate']:>4.1f}% | "
+                    f"{st['pnl_usd']:>+10.2f} | {st['avg_return_pct']:>+5.2f}% | "
+                    f"{st['avg_r']:>+5.2f}R | {st['best_usd']:>+8.2f} | "
+                    f"{st['worst_usd']:>+8.2f} | {st['cumulative_usd']:>+10.2f}"
+                )
+            print("  " + "-" * 84)
+            print(f"  {'RAZEM':<8s} | {m.total_trades:>3d} | {m.win_rate_pct:>4.1f}% | {total_pnl:>+10.2f} |")
         print("=" * 88 + "\n")
 
     def to_dataframe(self) -> pd.DataFrame:
@@ -318,7 +392,9 @@ class BacktestResult:
                 "exit_reason": t.exit_reason,
                 "holding_days": t.holding_days,
                 "tp1_hit": t.tp1_hit,
-                "r_multiple": t.r_multiple
+                "r_multiple": t.r_multiple,
+                "return_pct": round(t.return_pct * 100.0, 4),
+                "pnl_fixed_usd": round(self.fixed_notional_usd * t.return_pct, 2),
             })
         return pd.DataFrame(records)
 
@@ -350,7 +426,9 @@ class ConfluenceBacktester:
         min_risk_pct: float = 0.015,
         max_open_positions: Optional[int] = 10,
         max_per_sector: Optional[int] = 2,
-        max_daily_entries: Optional[int] = 3
+        max_daily_entries: Optional[int] = 3,
+        exit_mode: str = "split_tp1_tp2",
+        fixed_notional_usd: float = 1000.0,
     ):
         self.config_path = config_path
         self.cache_dir = cache_dir
@@ -368,6 +446,8 @@ class ConfluenceBacktester:
         self.max_open_positions = max_open_positions
         self.max_per_sector = max_per_sector
         self.max_daily_entries = max_daily_entries
+        self.exit_mode = exit_mode
+        self.fixed_notional_usd = float(fixed_notional_usd)
         
         # Wczytanie konfiguracji jeśli dostępna
         self.config = self._load_config()
@@ -957,6 +1037,17 @@ class ConfluenceBacktester:
                         trade.holding_days = holding_days
                         break
                     elif d_high >= tp1_price:
+                        if self.exit_mode == "tp1_only":
+                            # Zamknięcie 100% pozycji na TP1 (jak Bracket Order w Alpaca Paper)
+                            trade.r_multiple = r_tp1_net
+                            trade.exit_reason = "TP1"
+                            trade.exit_date = d_date
+                            trade.exit_price = tp1_price
+                            trade.holding_days = holding_days
+                            trade.tp1_hit = True
+                            trade.tp1_date = d_date
+                            break
+
                         # Realizacja 50% pozycji na TP1
                         tp1_hit = True
                         trade.tp1_hit = True
@@ -1019,6 +1110,7 @@ class ConfluenceBacktester:
 
             # Winsoryzacja skrajnych anomalii splitowych w historycznym cache
             trade.r_multiple = min(trade.r_multiple, 15.0)
+            trade.return_pct = trade.r_multiple * (risk / entry_price)
             trades.append(trade)
             # Zapobieganie nakładaniu pozycji na tym samym instrumencie (One Trade Per Ticker)
             t += max(1, holding_days)
@@ -1136,18 +1228,30 @@ class ConfluenceBacktester:
             )
 
         elapsed = time.time() - t0
-        result = BacktestResult(final_trades)
+        result = BacktestResult(
+            final_trades,
+            fixed_notional_usd=self.fixed_notional_usd,
+            exit_mode=self.exit_mode,
+        )
         result.print_summary(elapsed_sec=elapsed, total_tickers=len(market_data))
 
         # Osobne testy portfelowe (bez konkurencji innych klas aktywów)
         etf_raw = [tr for tr in raw_trades if ("ETF" in tr.name.upper() or "ETC" in tr.name.upper())]
         etf_final = self.apply_portfolio_constraints(etf_raw)
-        etf_m = BacktestResult(etf_final).metrics
+        etf_m = BacktestResult(
+            etf_final,
+            fixed_notional_usd=self.fixed_notional_usd,
+            exit_mode=self.exit_mode,
+        ).metrics
         etf_pf = f"{etf_m.profit_factor:.2f}" if etf_m.profit_factor != float("inf") else "INF"
 
         us_raw = [tr for tr in raw_trades if "." not in tr.ticker]
         us_final = self.apply_portfolio_constraints(us_raw)
-        us_m = BacktestResult(us_final).metrics
+        us_m = BacktestResult(
+            us_final,
+            fixed_notional_usd=self.fixed_notional_usd,
+            exit_mode=self.exit_mode,
+        ).metrics
         us_pf = f"{us_m.profit_factor:.2f}" if us_m.profit_factor != float("inf") else "INF"
 
         print(" PODSUMOWANIE SEGMENTOWE (OSOBNE TESTY PORTFELOWE):")
@@ -1177,6 +1281,8 @@ def main() -> None:
     parser.add_argument("--max-positions", type=int, default=10, help="Maks. liczba równoczesnych pozycji w portfelu (domyślnie 10).")
     parser.add_argument("--max-per-sector", type=int, default=2, help="Maks. liczba pozycji w jednym sektorze (domyślnie 2).")
     parser.add_argument("--max-daily", type=int, default=3, help="Maks. liczba nowych wejść dziennie (domyślnie 3).")
+    parser.add_argument("--exit-mode", type=str, choices=["split_tp1_tp2", "tp1_only"], default="split_tp1_tp2", help="Tryb wyjścia: split_tp1_tp2 (50/50) lub tp1_only (100%% na TP1 jak Alpaca Paper).")
+    parser.add_argument("--fixed-notional", type=float, default=1000.0, help="Stała kwota USD inwestowana w każdy sygnał do raportu miesięcznego (domyślnie 1000).")
     parser.add_argument("--unconstrained", action="store_true", help="Wyłącz limity portfela (testuj wszystkie sygnały).")
     parser.add_argument("--limit", type=int, default=None, help="Opcjonalny limit liczby testowanych instrumentów.")
     parser.add_argument("--export-trades", type=str, default=None, help="Opcjonalna ścieżka do zapisu logu transakcji CSV.")
@@ -1199,7 +1305,9 @@ def main() -> None:
         slippage_pct=args.slippage_pct,
         max_open_positions=None if args.unconstrained else args.max_positions,
         max_per_sector=None if args.unconstrained else args.max_per_sector,
-        max_daily_entries=None if args.unconstrained else args.max_daily
+        max_daily_entries=None if args.unconstrained else args.max_daily,
+        exit_mode=args.exit_mode,
+        fixed_notional_usd=args.fixed_notional,
     )
 
     result = backtester.run(limit=args.limit)
