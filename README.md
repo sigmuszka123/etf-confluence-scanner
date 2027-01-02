@@ -1,308 +1,120 @@
 # ETF & Equity Confluence Scanner
 
-System do skanowania rynku i testowania strategii opartych na analizie technicznej. Projekt obejmuje europejskie fundusze ETF UCITS (XETRA `.DE`, LSE `.L`) oraz płynne spółki notowane na rynkach amerykańskich i europejskich.
-
-Skaner pracuje na danych dziennych (1D) i szuka instrumentów, na których kilka niezależnych sygnałów technicznych wskazuje na możliwe odbicie wzrostowe.
-
-Projekt składa się z kilku niezależnych modułów: pobierania i filtrowania danych, obliczania wskaźników, oceny sygnałów, zarządzania ryzykiem, generowania wykresów, audytu AI oraz wysyłania powiadomień przez Telegram.
-
-Osobnym elementem jest `backtest.py`, który odtwarza historyczne działanie strategii z zachowaniem tych samych zasad, które obowiązują w produkcyjnym skanerze.
+Daily (1D) Mean Reversion scanner for US equities and European UCITS ETFs/stocks, with quantitative risk filters, mplfinance chart generation, multimodal AI audit (`gemini-4-hydrogen`, `thinking_level=HIGH`), Telegram alerts, walk-forward backtester, and an isolated Alpaca Paper Trading execution package.
 
 ---
 
-## Struktura projektu
+## Project Structure
 
 ```text
-├── .github/
-│   └── workflows/
-│       └── run_scanner.yml   # Automatyczne uruchamianie skanera (Pn-Pt 17:35 CET)
-├── .env.example              # Przykładowa konfiguracja zmiennych środowiskowych
-├── ai_auditor.py             # Weryfikacja setupów przy użyciu Gemini Flash
-├── backtest.py               # Historyczna symulacja strategii
-├── chart_generator.py        # Generowanie wykresów technicznych (mplfinance)
-├── config.yaml               # Parametry strategii i progi filtrów
-├── indicators.py             # Obliczanie wskaźników technicznych
-├── main.py                   # Główny punkt wejścia i obsługa całego procesu
-├── notifier.py               # Wysyłanie alertów i wykresów przez Telegram
-├── requirements.txt          # Zależności projektu
-├── scanner.py                # Skanowanie rynku i ocena sygnałów
-├── test_scanner.py           # Testy jednostkowe
-└── tickers.csv               # Lista ponad 1100 instrumentów
+├── .github/workflows/
+│   ├── run_scanner.yml       # Scheduled daily scan (Mon–Fri 22:37 UTC)
+│   └── weekly_heartbeat.yml  # Weekly Alpaca Paper summary (Sun 18:00 UTC)
+├── execution/                # Isolated Alpaca Paper Trading layer
+│   ├── models.py             # OrderCandidate, RiskDecision, ExecutionResult, HeartbeatReport
+│   ├── risk_engine.py        # AI gate (news_shock_only/strict_pass_conf/off), caps, sizing, ranking
+│   ├── alpaca_broker.py      # Limit bracket orders GTC, zombie BUY cleanup, TimeStop=20 sessions
+│   └── runner.py             # Daily execution & weekly heartbeat orchestration
+├── ai_auditor.py             # Multimodal chart audit (PASS/WATCHLIST/REJECT + VETO rules)
+├── backtest.py               # Walk-forward backtester (Open[T+1], causal indicators)
+├── blind_ai_test.py          # Anonymized blind AI evaluation harness (N=100, 1 signal/day)
+├── chart_generator.py        # 120-bar mplfinance PNG charts with EMA9/SMA20/SMA200/BB/RSI/SL/TP1
+├── config.yaml               # Strategy, risk, Telegram, and paper-trading configuration
+├── indicators.py             # RSI, BB, MACD, RVol, Fibonacci, Hammer, Bullish Engulfing
+├── main.py                   # CLI entrypoint and orchestration
+├── notifier.py               # Telegram formatting and delivery
+├── research_filters.py       # IS->OOS quartile & date-cluster bootstrap filter tests
+├── research_strategies.py    # 6-strategy 5×20% mark-to-market comparison (2018–2026)
+├── scanner.py                # Universe scanning, liquidity/risk cutoffs, AI shadow log
+├── sectors_cache.json        # GICS sector cache for max_per_sector=1 enforcement
+├── test_execution.py         # Execution & risk-engine unit tests
+├── test_scanner.py           # Indicators, scanner, AI auditor & notifier unit tests
+└── tickers.csv               # ~1,136 tracked instruments
 ```
 
-## Jak działa strategia?
+---
 
-Podstawą systemu jest pięciokryterialna ocena konfluencji technicznej. Każdy instrument jest sprawdzany pod kątem pięciu niezależnych warunków.
+## Strategy & Risk Rules (`config.yaml`)
 
-Sygnał może zostać wygenerowany, jeśli spełnione są przynajmniej 3 z 5 kryteriów.
+Each instrument must pass adaptive liquidity filters first:
+- **US / global equities**: `SMA(Volume, 20) >= 30,000` and daily dollar volume `>= $1,000,000`.
+- **European UCITS ETFs**: `SMA(Volume, 20) >= 3,000` and daily turnover `>= 250,000 EUR`.
 
-### 1. RSI – wyprzedanie rynku
+### 5-Criterion Confluence Matrix (`min_criteria_required: 3`)
+1. **RSI(14)**: `< 35`, or rebounding back above `30` within the last `2` sessions.
+2. **Support level**: `Low` touches lower Bollinger Band `(20, 2)` **or** `Low`/`Close` enters Fibonacci `0.500` / `0.618` (60-session swing, `±1%` margin).
+3. **Price action**: Hammer/Pinbar **or** Bullish Engulfing.
+4. **Volume**: `RVol >= 1.4x` (20-session average).
+5. **MACD momentum**: negative histogram turning upward (`Hist[T-1] < 0` and `Hist[T] > Hist[T-1]`).
 
-Sprawdzane są dwa warianty:
-
-- RSI(14) znajduje się poniżej 35.
-- RSI wraca powyżej poziomu 30, po wcześniejszym zejściu poniżej tego poziomu w ciągu ostatnich dwóch sesji.
-
-### 2. Poziomy techniczne
-
-Cena musi znajdować się w pobliżu istotnego poziomu technicznego. Pod uwagę brane są:
-
-- Kontakt dziennego minimum z dolną wstęgą Bollingera (20, 2).
-- Test poziomów Fibonacciego 0.500 lub 0.618, wyznaczonych na podstawie ostatnich 60 sesji.
-
-Dopuszczalne odchylenie od poziomu Fibo wynosi 1%.
-
-### 3. Price Action
-
-System szuka dwóch formacji mogących wskazywać na przewagę kupujących:
-
-- Hammer – świeca z dolnym knotem o długości co najmniej dwukrotnie większej od korpusu.
-- Bullish Engulfing – objęcie hossy.
-
-### 4. Wolumen
-
-Sprawdzany jest relatywny wolumen w stosunku do średniej z ostatnich 20 sesji.
-
-Warunek zostaje spełniony, gdy:
-
-`RVol >= 1.4`
-
-Wyższy wolumen może wskazywać na zwiększoną aktywność kupujących w pobliżu lokalnego wsparcia.
-
-### 5. MACD – zmiana momentum
-
-Oceniane jest zachowanie histogramu MACD.
-
-Kryterium zostaje spełnione, gdy histogram pozostaje ujemny, ale jego wartość jest wyższa niż podczas poprzedniej sesji:
-
-`Hist[T-1] < 0` oraz `Hist[T] > Hist[T-1]`
-
-Ma to wychwytywać sytuacje, w których presja spadkowa zaczyna słabnąć.
+### Hard Risk Cutoffs
+- `require_uptrend_sma200: true` (`Close > SMA200`).
+- Anti-crash filter for equities (`change_pct >= -6.0%`) and `max_rvol_shock: 5.0`.
+- Anti-chasing filter: `max_candle_change_pct: 3.0`.
+- Volatility-based Stop Loss: `use_atr_sl: true` (`2.0 * ATR_14`), `0.8% <= sl_pct <= 6.5%`.
+- Two valid target modes:
+  - `pullback` (`Close < SMA20`): `TP1 = SMA20`.
+  - `continuation` (`Close >= SMA20`): `TP1 = BB_Upper`.
+- `TP2 = max(60d swing high, BB_Upper * 1.02)`.
+- Minimum R:R: `min_rr_to_tp1: 1.00`, `min_rr_to_tp2: 1.40`.
 
 ---
 
-## Filtr płynności
+## AI Chart Audit (`ai_auditor.py`)
 
-Przed analizą techniczną każdy instrument przechodzi filtr płynności. Progi są różne dla ETF-ów i pojedynczych akcji, ponieważ oba rodzaje aktywów charakteryzują się inną strukturą obrotu.
+Qualified setups generate a 120-session mplfinance chart (indicators computed on full history so `SMA200` is exact) and are reviewed by `gemini-4-hydrogen` (`thinking_level=HIGH`) using structured Pydantic JSON output (`AuditResult`).
 
-### ETF-y UCITS – XETRA i LSE
-
-Wymagania:
-
-- Średni dzienny wolumen: minimum 3 000 jednostek.
-- Średni dzienny obrót: minimum 250 000 EUR.
-
-W przypadku europejskich ETF-ów sam wolumen giełdowy nie pokazuje całej dostępnej płynności. Część obrotu odbywa się poza arkuszem zleceń, m.in. przez animatorów rynku i transakcje OTC.
-
-### Akcje – USA i pozostałe rynki
-
-Wymagania:
-
-- Średni dzienny wolumen: minimum 30 000 akcji.
-- Średni dzienny obrót: minimum 1 000 000 USD.
-
-Instrumenty niespełniające odpowiednich progów są odrzucane przed dalszą analizą.
+- **Active hard VETO rules**: `BROKEN_MACRO`, `NEWS_SHOCK`, `OVERHEAD_SUPPLY`. (`REJECTION_WICK` was removed after empirical testing; legacy JSONL values are safely handled by `normalize_verdict()`.)
+- **Structured numeric context** passed alongside the PNG: `setup_mode`, `score`, `rr_tp1`, `close_vs_sma20_pct`, `upper_wick_pct`, `lower_wick_pct`, `sma200_slope_20d`.
+- **Shadow log**: every audited setup (`PASS`, `WATCHLIST`, `REJECT`, `BYPASS`, `ERROR`) is appended to `ai_audit_log.jsonl` for forward counterfactual evaluation.
 
 ---
 
-## Zarządzanie ryzykiem
+## Execution Layer (`execution/`)
 
-Samo uzyskanie odpowiedniej liczby punktów konfluencji nie wystarcza do wygenerowania sygnału. Każdy kandydat musi dodatkowo przejść zestaw filtrów ryzyka.
+Isolated Alpaca Paper Trading integration gated by `paper_trading.enabled` in `config.yaml`:
 
-### Filtry wejścia
-
-**Trend długoterminowy**
-
-Cena zamknięcia musi znajdować się powyżej SMA(200):
-
-`Close > SMA(200)`
-
-Pozwala to ograniczyć liczbę sygnałów pojawiających się podczas silnych trendów spadkowych.
-
-**Ochrona przed gwałtownymi spadkami**
-
-W przypadku pojedynczych akcji odrzucane są instrumenty, których dzienna zmiana ceny wynosi mniej niż -6%.
-
-**Ograniczenie pościgu za ceną**
-
-Dzienne wybicie nie może przekraczać 3,5%. Filtr ma ograniczać wejścia po zbyt dynamicznych świecach, kiedy potencjalny punkt wejścia jest już niekorzystny.
-
-### Stop Loss
-
-Stop Loss wyznaczany jest na podstawie minimum świecy sygnałowej, formacji lub pobliskiego wsparcia Fibonacciego.
-
-Poziom SL znajduje się 0,5% poniżej wybranego poziomu technicznego.
-
-Dodatkowo odległość Stop Loss od ceny wejścia musi mieścić się w przedziale:
-
-- Minimum: 0,8%.
-- Maksimum: 6,0%.
-
-Setupy, w których nie można wyznaczyć SL spełniającego te warunki, są odrzucane.
-
-### Take Profit
-
-Pozycja jest dzielona na dwie części.
-
-**TP1 – realizacja 50% pozycji**
-
-Pierwszym celem jest środkowa wstęga Bollingera (SMA 20). Jeżeli cena znajduje się już powyżej średniej, wykorzystywana jest górna wstęga.
-
-Po osiągnięciu TP1 Stop Loss pozostałej części pozycji zostaje przesunięty na poziom Break-Even.
-
-**TP2 – realizacja pozostałych 50%**
-
-Drugi cel wyznaczany jest na podstawie:
-
-- Szczytu z ostatnich 60 sesji (Fibo 0.0).
-- Górnej wstęgi Bollingera.
-
-### Minimalny stosunek zysku do ryzyka
-
-Każdy setup musi spełniać oba warunki:
-
-| Cel | Minimalny R:R |
-|---|---:|
-| TP1 | 0.75 |
-| TP2 | 1.60 |
-
-Jeżeli potencjalny zysk nie uzasadnia podejmowanego ryzyka, sygnał nie przechodzi dalej.
+- **Universe**: US equities only (no dot suffixes such as `.DE/.PA/.L/.WA/.AS/.SW`; `BF-B` normalized to `BF.B`).
+- **AI gate (`paper_trading.ai_gate_mode`)**:
+  - `"news_shock_only"` (default for 30-day forward test): allows `PASS`, `WATCHLIST`, and non-blocked vetoes; blocks only `veto_rule` listed in `blocked_veto_rules` (`["NEWS_SHOCK"]`).
+  - `"strict_pass_conf"`: legacy gate requiring `verdict == "PASS"` and `confidence_score >= min_ai_confidence`.
+  - `"off"`: disables AI gating in `RiskEngine`.
+  - `allow_on_ai_error: false` ensures fail-closed behavior on `BYPASS`/`ERROR`.
+- **Candidate ranking**: `(-ai_confidence, -score, +rr_tp1, ticker)` — lower `rr_tp1` (`1.0–1.5`) breaks ties ahead of extended `>1.5` setups.
+- **Order type**: `LimitOrderRequest` BRACKET GTC (`limit_price = round(close * 1.015, 2)`), `100%` exit at `TP1` (`tp1_only`), pure Stop Market on `SL` (`stop_price` only).
+- **Lifecycle**: Step 0 cancels unfilled "zombie" BUY entry orders (`new`/`accepted`/`pending_new`) without touching SELL legs; `TimeStop = 20` US trading sessions.
+- **Sizing & limits**: `1%` equity risk to SL, `20%` max notional cap per symbol, integer shares (`int qty`), `max_open_positions=5`, `max_daily_entries=2`, `max_per_sector=1` (using `sectors_cache.json`).
 
 ---
 
-## Audyt setupów przez AI
+## Empirical Validation & Model Risk Management
 
-Zakwalifikowane instrumenty przechodzą dodatkową weryfikację przy użyciu Gemini Flash.
+All historical checks use `data_cache_8y/` (`2017` warmup, `2018–2026` evaluation, `Open[T+1]` entries, zero lookahead, `max_daily_jump <= 40%` data sanity filter, `us_equity_only`). **Important caveat:** `tickers.csv` reflects 2026 survivors, so absolute 2018–2025 EV carries **survivorship bias** (especially severe in concentrated Top-N momentum). Conclusions emphasize cross-regime relative consistency (`2022` bear vs `2023–2026` bull) and cluster-adjusted significance.
 
-Moduł `ai_auditor.py` otrzymuje wygenerowany wykres techniczny w formacie PNG i analizuje go z perspektywy dodatkowego filtra ryzyka.
-
-AI nie odpowiada za generowanie sygnałów. Jego zadaniem jest próba znalezienia powodów, dla których dany setup może nie być wart zagrania.
-
-Analiza obejmuje przede wszystkim:
-
-- Potencjalne opory horyzontalne z ostatnich 2–3 miesięcy.
-- Strukturę rynku, w tym układ Higher Highs i Higher Lows.
-- Świece z długim górnym knotem, mogące wskazywać na odrzucenie wyższych cen.
-- Ogólną jakość i czytelność układu technicznego.
-
-Wynik zwracany jest w ustrukturyzowanym formacie JSON i zawiera:
-
-- Decyzję `PASS` lub `REJECT`.
-- Ocenę pewności.
-- Najważniejsze zastrzeżenia.
-- Plan działania w formacie IF → THEN.
-
-Do dalszej dystrybucji trafiają wyłącznie setupy zaakceptowane przez audyt.
+- **Candidate ranking (`backtest.py`, 8Y, `5/1/2` portfolio):** sorting by highest `rr_tp1` consistently underperformed both `legacy (-score, -rvol)` and ascending `rr_tp1` in both exit modes (`tp1_only`: `legacy +0.049R`, `PF 1.10`, `MaxDD 22.64%` vs `rr_score -0.017R`, `PF 0.97`, `MaxDD 43.13%`). Positive `rr_tp1` expectancy concentrates in `1.0–1.5`.
+- **Rejected regime/exit assumptions:** binary `SPY > SMA50/SMA200` (and inverted `SPY <= SMA200`) failed across market cycles (`SPY <= SMA200` lost `-0.770R` in 2020 COVID despite strong 2026 numbers). `split_tp1_tp2` outperformed `tp1_only` in the 2023–2026 bull (`+0.098R` vs `+0.066R`), while `tp1_only` defended better in 2020 (`-0.254R` vs `-0.334R`) and 2022 (`-0.151R` vs `-0.187R`).
+- **Blind anonymized AI audit (`blind_ai_test.py`, `N=135` unique cases across `113` dates, `gemini-4-hydrogen HIGH`):**
+  - `confidence_score` showed essentially no linear predictive power (`corr = +0.047` all, `+0.027` non-reject).
+  - The old `PASS >= 8` threshold discarded ~86% of signals without positive lift (`-0.070R`, `WR 47.4%`, `PF 0.86` vs `-0.028R`, `WR 50.0%` for `NON-REJECT`).
+  - `REJECT` overall (`N=9`) caught `6/9` losers (`p = 0.2690`). `NEWS_SHOCK` caught `3/3` losers (`-0.767R`), while `REJECTION_WICK` hurt (`2W/2L`, `+0.243R`) and was removed. This motivated switching paper trading to `ai_gate_mode: "news_shock_only"`.
+- **Structural filter test (`research_filters.py`, `N=4,314`, frozen IS `2018–2022` → OOS `2023–2026` quartiles, date-cluster bootstrap `B=5,000`):** **`0/7 PASS`**. `SMA200_slope_20d/60d`, `ADX_14`, `range_to_atr_20d`, `upper_wick_pct`, `RSI_14`, and `Close >= SMA20` all failed cross-regime monotonicity and/or date-clustered `p < 0.05`. Naive trade-level p-values overstate significance when signals cluster on pullback days.
+- **Un-tuned strategy comparison (`research_strategies.py`, `809` US stocks, `5×20%` mark-to-market, `0.05%/side`):** `SPY B&H` returned `+13.69% CAGR` (`MaxDD 33.72%`). `Mean Reversion (tp1_only)` delivered the lowest drawdown (`+4.20% CAGR`, `MaxDD 26.18%`, `2022`: `-1.85%`) and low monthly correlation (`0.171`) with `Cross-Sec Momentum 12-1M`, though the 5-slot cap diluted unconstrained `2023–2026` washout alpha by filling up on quiet days (`mean 2.9–3.5` vs `8.5` signals/day). `Donchian 20/10` (`-2.42% CAGR`), `Trend Pullback` (`+8.27%`, `MaxDD 53.18%`), and `Liquidity Sweep` (`+7.74%`, `MaxDD 37.88%`) also lagged `SPY` on a risk-adjusted basis.
 
 ---
 
-## Backtesting
+## Automation & Commands
 
-Moduł `backtest.py` służy do sprawdzania, jak strategia zachowywałaby się na danych historycznych.
+- **Daily CI scan (`.github/workflows/run_scanner.yml`)**: Mon–Fri at `22:37 UTC` (after US market close), supporting manual `dry_run`, `test_alert`, and `paper_dry_run` inputs.
+- **Weekly heartbeat (`.github/workflows/weekly_heartbeat.yml`)**: Sundays at `18:00 UTC`.
 
-Symulacja działa w trybie Walk-Forward, przetwarzając kolejne sesje chronologicznie. Jej logika jest zgodna z produkcyjnym skanerem, dzięki czemu historyczne sygnały powstają według tych samych kryteriów co sygnały bieżące.
+```bash
+# Run unit tests
+python -m unittest test_scanner.py test_execution.py
 
-### Brak Lookahead Bias
+# Run scanner locally (dry-run Telegram, no Alpaca orders)
+python main.py --dry-run --paper-dry-run
 
-Wskaźniki techniczne i poziomy Fibonacciego obliczane są wyłącznie na podstawie danych dostępnych w analizowanym dniu.
-
-Poziomy Fibo wykorzystują kroczące okno 60 sesji, bez dostępu do przyszłych notowań.
-
-### Moment wejścia w pozycję
-
-Sygnał powstaje po zamknięciu sesji T.
-
-Transakcja otwierana jest dopiero podczas kolejnej sesji, po cenie:
-
-`Open[T+1]`
-
-Pozwala to uniknąć nierealistycznego założenia, że można było wejść po cenie zamknięcia świecy, na podstawie której dopiero wygenerowano sygnał.
-
-### Obsługa SL i TP
-
-Backtest uwzględnia kilka istotnych scenariuszy:
-
-- Jeżeli podczas jednej sesji cena osiągnie zarówno SL, jak i TP1, przyjmowany jest wariant niekorzystny, czyli realizacja Stop Loss.
-- Jeżeli rynek otworzy się poniżej poziomu SL, transakcja rozliczana jest po faktycznej cenie otwarcia.
-- Po realizacji TP1 połowa pozycji zostaje zamknięta, a SL pozostałej części przesuwany jest na Break-Even.
-
-### Raportowanie wyników
-
-Wyniki prezentowane są z podziałem na:
-
-- ETF-y i pojedyncze akcje.
-- Poszczególne lata.
-- Stabilność wyników w czasie.
-- Wyniki poszczególnych okresów testowych.
-
-Podział roczny pozwala sprawdzić, czy strategia działa w różnych warunkach rynkowych, a nie tylko w jednym sprzyjającym okresie.
-
----
-
-## Uruchamianie i automatyzacja
-
-Głównym punktem wejścia do aplikacji jest `main.py`, który odpowiada za uruchomienie skanera i przekazanie wyników do kolejnych modułów.
-
-Proces obejmuje pobranie danych, filtrację instrumentów, obliczenie wskaźników, ocenę konfluencji, weryfikację ryzyka, audyt AI i wysłanie zaakceptowanych alertów.
-
-Powiadomienia zawierają informacje o instrumencie, parametrach transakcji oraz wykres techniczny.
-
-Skaner może być uruchamiany lokalnie lub automatycznie przez GitHub Actions.
-
-Domyślny harmonogram workflow to dni robocze o 17:35 CET.
-
-### Konfiguracja
-
-Przed pierwszym uruchomieniem należy:
-
-1. Zainstalować zależności z `requirements.txt`.
-2. Przygotować plik `.env` na podstawie `.env.example`.
-3. Uzupełnić klucze API Gemini oraz dane dostępowe do Telegrama.
-4. Sprawdzić parametry strategii w `config.yaml`.
-5. Uruchomić testy jednostkowe.
-
----
-
-## Ograniczenia i założenia
-
-Projekt wykorzystuje dane historyczne i bieżące dostępne w publicznych źródłach, dlatego należy uwzględnić kilka ograniczeń.
-
-### Survivorship Bias
-
-Lista instrumentów w `tickers.csv` obejmuje przede wszystkim aktualnie notowane aktywa.
-
-W rezultacie historyczne testy mogą nie uwzględniać spółek i ETF-ów, które zostały wcześniej wycofane z obrotu, zlikwidowane lub przestały być notowane.
-
-Może to prowadzić do zawyżenia historycznych wyników strategii.
-
-### Godziny sesji i strefy czasowe
-
-Rynki europejskie i amerykańskie zamykają się o różnych godzinach.
-
-Przy standardowym harmonogramie uruchamiania o 17:35 CET europejskie sesje są już zakończone, ale notowania amerykańskie nadal trwają.
-
-Dane pobrane dla amerykańskich akcji mogą więc obejmować niepełną świecę dzienną.
-
-Aby analizować kompletne dane z USA, skaner powinien być uruchamiany po zakończeniu tamtejszej sesji, np. około 22:15 CET (z uwzględnieniem zmian czasu).
-
-### Rzeczywista płynność ETF-ów
-
-Dane wolumenowe z Yahoo Finance nie pokazują całego obrotu na europejskich ETF-ach.
-
-Część płynności zapewniają animatorzy rynku, Autoryzowani Uczestnicy oraz transakcje OTC i RFQ.
-
-Oznacza to, że rzeczywista możliwość zawarcia transakcji może być większa, niż wynikałoby to z samego wolumenu giełdowego.
-
-### Charakter wyników backtestu
-
-Wyniki symulacji historycznej nie gwarantują podobnych rezultatów w przyszłości.
-
----
-
-## Cel projektu
-
-Celem projektu jest stworzenie powtarzalnego procesu selekcji instrumentów, w którym każdy sygnał przechodzi przez te same kryteria techniczne i zasady zarządzania ryzykiem.
-
-Istotne jest nie tylko znalezienie potencjalnych okazji rynkowych, ale również odrzucenie setupów, w których relacja potencjalnego zysku do ryzyka jest niekorzystna.
-
-System ma służyć jako narzędzie wspomagające analizę i selekcję transakcji, a nie jako gwarancja zyskowności czy automatyczny system inwestycyjny.
+# Run backtester examples
+python backtest.py --exit-mode tp1_only --asset-filter us_equity_only --sort-mode legacy --max-positions 5 --max-per-sector 1 --max-daily 2
+python backtest.py --exit-mode split_tp1_tp2 --asset-filter us_equity_only --min-score 4 --respect-min-score --unconstrained
+```

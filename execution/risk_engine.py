@@ -53,6 +53,9 @@ def normalize_alpaca_symbol(ticker: str) -> str:
     return t.replace("-", ".")
 
 
+SUPPORTED_AI_GATE_MODES = frozenset({"strict_pass_conf", "news_shock_only", "off"})
+
+
 def _is_placeholder_sector(sector: str, placeholders: Set[str]) -> bool:
     return str(sector).strip().upper() in placeholders
 
@@ -65,6 +68,18 @@ class RiskEngine:
 
     def __init__(self, paper_cfg: Optional[Dict[str, Any]] = None):
         cfg = paper_cfg or {}
+        raw_gate_mode = str(cfg.get("ai_gate_mode", "strict_pass_conf")).strip().lower()
+        if raw_gate_mode not in SUPPORTED_AI_GATE_MODES:
+            raise ValueError(
+                f"Nieznany paper_trading.ai_gate_mode={raw_gate_mode!r} "
+                f"(dozwolone: {sorted(SUPPORTED_AI_GATE_MODES)})."
+            )
+        self.ai_gate_mode = raw_gate_mode
+        raw_blocked_vetos = cfg.get("blocked_veto_rules", ["NEWS_SHOCK"])
+        self.blocked_veto_rules = {
+            str(v).strip().upper() for v in (raw_blocked_vetos or []) if str(v).strip()
+        }
+        self.allow_on_ai_error = bool(cfg.get("allow_on_ai_error", False))
         self.min_ai_confidence = int(cfg.get("min_ai_confidence", 8))
         self.min_rr_tp1 = float(cfg.get("min_rr_tp1", 1.0))
         self.max_sl_pct = float(cfg.get("max_sl_pct", 6.5))
@@ -163,21 +178,38 @@ class RiskEngine:
                 continue
 
             ai = setup.get("ai_review") or {}
-            verdict = str(ai.get("verdict", "")).upper()
+            verdict = str(ai.get("verdict", "")).strip().upper()
+            veto_rule = str(ai.get("veto_rule", "NONE") or "NONE").strip().upper()
             try:
                 confidence = int(ai.get("confidence_score") or 0)
             except (TypeError, ValueError):
                 confidence = 0
 
-            if verdict != "PASS":
-                decision.rejected.append({"ticker": ticker, "reason": f"AI_VERDICT_{verdict or 'MISSING'}"})
-                continue
-
-            if confidence < self.min_ai_confidence:
-                decision.rejected.append(
-                    {"ticker": ticker, "reason": f"AI_CONFIDENCE_{confidence}_LT_{self.min_ai_confidence}"}
-                )
-                continue
+            if self.ai_gate_mode != "off":
+                if verdict in ("BYPASS", "ERROR", ""):
+                    if not self.allow_on_ai_error:
+                        decision.rejected.append(
+                            {"ticker": ticker, "reason": f"AI_VERDICT_{verdict or 'MISSING'}"}
+                        )
+                        continue
+                elif self.ai_gate_mode == "news_shock_only":
+                    if veto_rule in self.blocked_veto_rules:
+                        decision.rejected.append(
+                            {"ticker": ticker, "reason": f"AI_VETO_{veto_rule}"}
+                        )
+                        continue
+                else:
+                    # strict_pass_conf (dotychczasowe zachowanie)
+                    if verdict != "PASS":
+                        decision.rejected.append(
+                            {"ticker": ticker, "reason": f"AI_VERDICT_{verdict or 'MISSING'}"}
+                        )
+                        continue
+                    if confidence < self.min_ai_confidence:
+                        decision.rejected.append(
+                            {"ticker": ticker, "reason": f"AI_CONFIDENCE_{confidence}_LT_{self.min_ai_confidence}"}
+                        )
+                        continue
 
             try:
                 entry_price = float(setup["close"])

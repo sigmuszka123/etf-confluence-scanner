@@ -260,9 +260,16 @@ def main() -> int:
 
     # 6. Izolowana warstwa egzekucji Alpaca Paper Trading (uruchamiana również gdy brak nowych setupów,
     #    aby codziennie sprawdzać TimeStop = 20 sesji giełdowych)
+    #    W trybach news_shock_only / off przekazujemy wszystkie audytowane setupy (bez spamowania Telegrama odrzutami).
+    ai_gate_mode = str((scanner.config.get("paper_trading", {}) or {}).get("ai_gate_mode", "strict_pass_conf")).strip().lower()
+    if not args.mock_data and ai_gate_mode in ("news_shock_only", "off"):
+        paper_candidates = scanner.last_audited_setups
+    else:
+        paper_candidates = qualified_setups
+
     exec_result = run_paper_trading_step(
         config=scanner.config,
-        qualified_setups=qualified_setups,
+        qualified_setups=paper_candidates,
         tickers_df=tickers_df,
         dry_run_override=args.paper_dry_run,
     )

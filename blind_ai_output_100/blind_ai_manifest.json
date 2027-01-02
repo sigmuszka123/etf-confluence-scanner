@@ -1,0 +1,3002 @@
+[
+  {
+    "case_id": "ASSET_001",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_001.png",
+    "anon_setup": {
+      "ticker": "ASSET_001",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 136.18,
+      "change_pct": 1.8787805033041405,
+      "sl_price": 131.01,
+      "sl_pct": 3.8,
+      "tp1_price": 142.77,
+      "tp2_price": 145.6,
+      "rsi_val": 53.62758781154882,
+      "rvol": 1.836444883796247
+    },
+    "ground_truth": {
+      "real_ticker": "T",
+      "signal_date": "2024-04-24",
+      "entry_date": "2024-04-25",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2724,
+      "rvol": 1.836,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 1.194,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_002",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_002.png",
+    "anon_setup": {
+      "ticker": "ASSET_002",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 94.66,
+      "change_pct": -2.49288623691961,
+      "sl_price": 90.48,
+      "sl_pct": 4.42,
+      "tp1_price": 99.99,
+      "tp2_price": 105.48,
+      "rsi_val": 33.53528122672232,
+      "rvol": 1.438049416266881
+    },
+    "ground_truth": {
+      "real_ticker": "AM",
+      "signal_date": "2024-08-02",
+      "entry_date": "2024-08-05",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2758,
+      "rvol": 1.438,
+      "exit_reason": "TP1",
+      "holding_days": 9,
+      "r_multiple": 1.9089,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_003",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_003.png",
+    "anon_setup": {
+      "ticker": "ASSET_003",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 127.58,
+      "change_pct": 1.0157506725030045,
+      "sl_price": 122.14,
+      "sl_pct": 4.26,
+      "tp1_price": 135.15,
+      "tp2_price": 137.86,
+      "rsi_val": 58.18161002053288,
+      "rvol": 1.8546251720735811
+    },
+    "ground_truth": {
+      "real_ticker": "RYAAY",
+      "signal_date": "2024-01-23",
+      "entry_date": "2024-01-24",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3934,
+      "rvol": 1.855,
+      "exit_reason": "TP1",
+      "holding_days": 5,
+      "r_multiple": 0.9877,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_004",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_004.png",
+    "anon_setup": {
+      "ticker": "ASSET_004",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 144.74,
+      "change_pct": -1.3682462404193725,
+      "sl_price": 138.53,
+      "sl_pct": 4.29,
+      "tp1_price": 153.07,
+      "tp2_price": 164.31,
+      "rsi_val": 33.78622370344283,
+      "rvol": 1.7119801199748828
+    },
+    "ground_truth": {
+      "real_ticker": "FAST",
+      "signal_date": "2022-01-18",
+      "entry_date": "2022-01-19",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.3403,
+      "rvol": 1.712,
+      "exit_reason": "SL",
+      "holding_days": 1,
+      "r_multiple": -1.0473,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_005",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_005.png",
+    "anon_setup": {
+      "ticker": "ASSET_005",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 135.92,
+      "change_pct": 0.3755069583578474,
+      "sl_price": 129.15,
+      "sl_pct": 4.98,
+      "tp1_price": 143.05,
+      "tp2_price": 154.94,
+      "rsi_val": 37.063902094120955,
+      "rvol": 0.8276045652680265
+    },
+    "ground_truth": {
+      "real_ticker": "PBA",
+      "signal_date": "2022-09-08",
+      "entry_date": "2022-09-09",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0549,
+      "rvol": 0.828,
+      "exit_reason": "TP1",
+      "holding_days": 2,
+      "r_multiple": 0.412,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_006",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_006.png",
+    "anon_setup": {
+      "ticker": "ASSET_006",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 73.92,
+      "change_pct": -1.5334978354384787,
+      "sl_price": 70.16,
+      "sl_pct": 5.08,
+      "tp1_price": 79.2,
+      "tp2_price": 85.3,
+      "rsi_val": 34.250303687066534,
+      "rvol": 1.5648536810455183
+    },
+    "ground_truth": {
+      "real_ticker": "COR",
+      "signal_date": "2022-05-02",
+      "entry_date": "2022-05-03",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.404,
+      "rvol": 1.565,
+      "exit_reason": "TP1",
+      "holding_days": 6,
+      "r_multiple": 1.3074,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_007",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_007.png",
+    "anon_setup": {
+      "ticker": "ASSET_007",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 79.16,
+      "change_pct": -3.8034820411567236,
+      "sl_price": 76.14,
+      "sl_pct": 3.81,
+      "tp1_price": 84.54,
+      "tp2_price": 90.35,
+      "rsi_val": 28.40083491660417,
+      "rvol": 2.70923374992016
+    },
+    "ground_truth": {
+      "real_ticker": "INFY",
+      "signal_date": "2024-03-21",
+      "entry_date": "2024-03-22",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.7814,
+      "rvol": 2.709,
+      "exit_reason": "SL",
+      "holding_days": 7,
+      "r_multiple": -1.0513,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_008",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_008.png",
+    "anon_setup": {
+      "ticker": "ASSET_008",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 72.15,
+      "change_pct": -3.044733068037934,
+      "sl_price": 67.48,
+      "sl_pct": 6.47,
+      "tp1_price": 79.4,
+      "tp2_price": 85.88,
+      "rsi_val": 33.823189066467506,
+      "rvol": 1.6472700981878396
+    },
+    "ground_truth": {
+      "real_ticker": "PAG",
+      "signal_date": "2022-12-20",
+      "entry_date": "2022-12-21",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.5523,
+      "rvol": 1.647,
+      "exit_reason": "SL",
+      "holding_days": 2,
+      "r_multiple": -1.0303,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_009",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_009.png",
+    "anon_setup": {
+      "ticker": "ASSET_009",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 62.42,
+      "change_pct": -0.056990110182116485,
+      "sl_price": 59.85,
+      "sl_pct": 4.12,
+      "tp1_price": 66.93,
+      "tp2_price": 72.28,
+      "rsi_val": 30.653613821288417,
+      "rvol": 1.3594151927800142
+    },
+    "ground_truth": {
+      "real_ticker": "RGA",
+      "signal_date": "2024-12-11",
+      "entry_date": "2024-12-12",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.7532,
+      "rvol": 1.359,
+      "exit_reason": "SL",
+      "holding_days": 5,
+      "r_multiple": -1.0478,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_010",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_010.png",
+    "anon_setup": {
+      "ticker": "ASSET_010",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 68.5,
+      "change_pct": 2.3708937202356273,
+      "sl_price": 65.01,
+      "sl_pct": 5.09,
+      "tp1_price": 73.25,
+      "tp2_price": 74.72,
+      "rsi_val": 56.609057366466864,
+      "rvol": 1.6902483103921673
+    },
+    "ground_truth": {
+      "real_ticker": "BX",
+      "signal_date": "2024-01-25",
+      "entry_date": "2024-01-26",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3632,
+      "rvol": 1.69,
+      "exit_reason": "TP1",
+      "holding_days": 12,
+      "r_multiple": 1.2637,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_011",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_011.png",
+    "anon_setup": {
+      "ticker": "ASSET_011",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 66.87,
+      "change_pct": -2.635089429350794,
+      "sl_price": 62.66,
+      "sl_pct": 6.29,
+      "tp1_price": 72.0,
+      "tp2_price": 78.2,
+      "rsi_val": 31.919015923260176,
+      "rvol": 1.6723990919131921
+    },
+    "ground_truth": {
+      "real_ticker": "BAC",
+      "signal_date": "2022-02-24",
+      "entry_date": "2022-02-25",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.2223,
+      "rvol": 1.672,
+      "exit_reason": "SL",
+      "holding_days": 6,
+      "r_multiple": -1.031,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_012",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_012.png",
+    "anon_setup": {
+      "ticker": "ASSET_012",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 120.92,
+      "change_pct": -4.4994699989991,
+      "sl_price": 113.28,
+      "sl_pct": 6.32,
+      "tp1_price": 132.89,
+      "tp2_price": 146.19,
+      "rsi_val": 33.9474600711651,
+      "rvol": 1.6998047773591476
+    },
+    "ground_truth": {
+      "real_ticker": "LLY",
+      "signal_date": "2024-07-25",
+      "entry_date": "2024-07-26",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.5672,
+      "rvol": 1.7,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 7,
+      "r_multiple": -1.0684,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_013",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_013.png",
+    "anon_setup": {
+      "ticker": "ASSET_013",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 148.03,
+      "change_pct": -4.189526634233325,
+      "sl_price": 141.23,
+      "sl_pct": 4.6,
+      "tp1_price": 155.21,
+      "tp2_price": 168.12,
+      "rsi_val": 34.48494776921214,
+      "rvol": 1.883302479009445
+    },
+    "ground_truth": {
+      "real_ticker": "AMT",
+      "signal_date": "2024-10-29",
+      "entry_date": "2024-10-30",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0537,
+      "rvol": 1.883,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 6,
+      "r_multiple": -1.35,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_014",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_014.png",
+    "anon_setup": {
+      "ticker": "ASSET_014",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 92.16,
+      "change_pct": 0.24721921605741884,
+      "sl_price": 86.97,
+      "sl_pct": 5.63,
+      "tp1_price": 99.06,
+      "tp2_price": 109.01,
+      "rsi_val": 34.897067621335,
+      "rvol": 0.9226411399581943
+    },
+    "ground_truth": {
+      "real_ticker": "PCOR",
+      "signal_date": "2024-04-16",
+      "entry_date": "2024-04-17",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3309,
+      "rvol": 0.923,
+      "exit_reason": "SL",
+      "holding_days": 7,
+      "r_multiple": -1.0346,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_015",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_015.png",
+    "anon_setup": {
+      "ticker": "ASSET_015",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 79.79,
+      "change_pct": -3.9631751890370817,
+      "sl_price": 76.41,
+      "sl_pct": 4.23,
+      "tp1_price": 83.88,
+      "tp2_price": 88.38,
+      "rsi_val": 33.23749878104461,
+      "rvol": 2.6948573694217584
+    },
+    "ground_truth": {
+      "real_ticker": "ZTS",
+      "signal_date": "2024-10-24",
+      "entry_date": "2024-10-25",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2133,
+      "rvol": 2.695,
+      "exit_reason": "SL",
+      "holding_days": 8,
+      "r_multiple": -1.0463,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_016",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_016.png",
+    "anon_setup": {
+      "ticker": "ASSET_016",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 101.15,
+      "change_pct": -2.4995472000080294,
+      "sl_price": 95.51,
+      "sl_pct": 5.57,
+      "tp1_price": 108.91,
+      "tp2_price": 120.95,
+      "rsi_val": 32.58720009199466,
+      "rvol": 1.4041484730323301
+    },
+    "ground_truth": {
+      "real_ticker": "CDNS",
+      "signal_date": "2022-09-15",
+      "entry_date": "2022-09-16",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.3751,
+      "rvol": 1.404,
+      "exit_reason": "SL",
+      "holding_days": 17,
+      "r_multiple": -1.0346,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_017",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_017.png",
+    "anon_setup": {
+      "ticker": "ASSET_017",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 66.33,
+      "change_pct": -1.0955149531652593,
+      "sl_price": 62.78,
+      "sl_pct": 5.36,
+      "tp1_price": 72.93,
+      "tp2_price": 81.84,
+      "rsi_val": 29.20718460410791,
+      "rvol": 2.4335813393942085
+    },
+    "ground_truth": {
+      "real_ticker": "SNPS",
+      "signal_date": "2024-01-05",
+      "entry_date": "2024-01-08",
+      "year": 2024,
+      "score": 4,
+      "rr_tp1": 1.8564,
+      "rvol": 2.434,
+      "exit_reason": "TP1",
+      "holding_days": 10,
+      "r_multiple": 1.6021,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_018",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_018.png",
+    "anon_setup": {
+      "ticker": "ASSET_018",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 82.17,
+      "change_pct": -2.3969888348590405,
+      "sl_price": 78.25,
+      "sl_pct": 4.76,
+      "tp1_price": 88.48,
+      "tp2_price": 95.32,
+      "rsi_val": 33.07416256695619,
+      "rvol": 1.9922864748709066
+    },
+    "ground_truth": {
+      "real_ticker": "TROW",
+      "signal_date": "2024-04-18",
+      "entry_date": "2024-04-19",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.6138,
+      "rvol": 1.992,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 1.3309,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_019",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_019.png",
+    "anon_setup": {
+      "ticker": "ASSET_019",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 53.28,
+      "change_pct": 0.45077835135323197,
+      "sl_price": 51.6,
+      "sl_pct": 3.16,
+      "tp1_price": 55.33,
+      "tp2_price": 58.73,
+      "rsi_val": 31.914686385821597,
+      "rvol": 1.051694542013779
+    },
+    "ground_truth": {
+      "real_ticker": "GIS",
+      "signal_date": "2024-10-22",
+      "entry_date": "2024-10-23",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2155,
+      "rvol": 1.052,
+      "exit_reason": "SL",
+      "holding_days": 11,
+      "r_multiple": -1.062,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_020",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_020.png",
+    "anon_setup": {
+      "ticker": "ASSET_020",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 107.62,
+      "change_pct": -2.8654652017555002,
+      "sl_price": 102.28,
+      "sl_pct": 4.97,
+      "tp1_price": 119.28,
+      "tp2_price": 129.46,
+      "rsi_val": 22.454650576203164,
+      "rvol": 1.4039514027795752
+    },
+    "ground_truth": {
+      "real_ticker": "SO",
+      "signal_date": "2022-06-14",
+      "entry_date": "2022-06-15",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 2.1801,
+      "rvol": 1.404,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 1.4389,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_021",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_021.png",
+    "anon_setup": {
+      "ticker": "ASSET_021",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 56.02,
+      "change_pct": 1.7824571611216484,
+      "sl_price": 53.51,
+      "sl_pct": 4.49,
+      "tp1_price": 58.72,
+      "tp2_price": 62.88,
+      "rsi_val": 36.69711858316894,
+      "rvol": 1.214292231084306
+    },
+    "ground_truth": {
+      "real_ticker": "OGE",
+      "signal_date": "2022-09-28",
+      "entry_date": "2022-09-29",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0711,
+      "rvol": 1.214,
+      "exit_reason": "SL",
+      "holding_days": 2,
+      "r_multiple": -1.0431,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_022",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_022.png",
+    "anon_setup": {
+      "ticker": "ASSET_022",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 96.85,
+      "change_pct": -1.0290979062510504,
+      "sl_price": 91.31,
+      "sl_pct": 5.72,
+      "tp1_price": 105.11,
+      "tp2_price": 115.55,
+      "rsi_val": 31.241426763498694,
+      "rvol": 1.881374811622269
+    },
+    "ground_truth": {
+      "real_ticker": "RJF",
+      "signal_date": "2022-12-16",
+      "entry_date": "2022-12-19",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.4898,
+      "rvol": 1.881,
+      "exit_reason": "TP1",
+      "holding_days": 18,
+      "r_multiple": 1.5107,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_023",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_023.png",
+    "anon_setup": {
+      "ticker": "ASSET_023",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 47.81,
+      "change_pct": -4.235731530352164,
+      "sl_price": 45.68,
+      "sl_pct": 4.44,
+      "tp1_price": 50.5,
+      "tp2_price": 53.32,
+      "rsi_val": 34.569043125026795,
+      "rvol": 1.9659912693247639
+    },
+    "ground_truth": {
+      "real_ticker": "QGEN",
+      "signal_date": "2022-01-04",
+      "entry_date": "2022-01-05",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.2691,
+      "rvol": 1.966,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 4,
+      "r_multiple": -1.2905,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_024",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_024.png",
+    "anon_setup": {
+      "ticker": "ASSET_024",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 75.48,
+      "change_pct": 0.868435829543422,
+      "sl_price": 71.27,
+      "sl_pct": 5.58,
+      "tp1_price": 81.69,
+      "tp2_price": 89.81,
+      "rsi_val": 31.260194847711716,
+      "rvol": 1.675116903584352
+    },
+    "ground_truth": {
+      "real_ticker": "JKHY",
+      "signal_date": "2022-05-10",
+      "entry_date": "2022-05-11",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.4754,
+      "rvol": 1.675,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.8573,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_025",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_025.png",
+    "anon_setup": {
+      "ticker": "ASSET_025",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 59.63,
+      "change_pct": -0.050910221482837185,
+      "sl_price": 57.1,
+      "sl_pct": 4.25,
+      "tp1_price": 62.43,
+      "tp2_price": 66.87,
+      "rsi_val": 33.91407439366843,
+      "rvol": 0.991474805480229
+    },
+    "ground_truth": {
+      "real_ticker": "AMGN",
+      "signal_date": "2022-06-15",
+      "entry_date": "2022-06-16",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.1023,
+      "rvol": 0.991,
+      "exit_reason": "TP1",
+      "holding_days": 8,
+      "r_multiple": 1.253,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_026",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_026.png",
+    "anon_setup": {
+      "ticker": "ASSET_026",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 138.42,
+      "change_pct": 0.16344349578067302,
+      "sl_price": 133.59,
+      "sl_pct": 3.49,
+      "tp1_price": 144.92,
+      "tp2_price": 155.42,
+      "rsi_val": 32.768635816960355,
+      "rvol": 1.1898280585284788
+    },
+    "ground_truth": {
+      "real_ticker": "AEP",
+      "signal_date": "2024-12-17",
+      "entry_date": "2024-12-18",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3462,
+      "rvol": 1.19,
+      "exit_reason": "TP1",
+      "holding_days": 19,
+      "r_multiple": 1.3175,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_027",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_027.png",
+    "anon_setup": {
+      "ticker": "ASSET_027",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 129.18,
+      "change_pct": -0.8708511229674821,
+      "sl_price": 121.82,
+      "sl_pct": 5.7,
+      "tp1_price": 140.81,
+      "tp2_price": 151.86,
+      "rsi_val": 29.470710315515575,
+      "rvol": 1.475014154176227
+    },
+    "ground_truth": {
+      "real_ticker": "HRL",
+      "signal_date": "2022-05-19",
+      "entry_date": "2022-05-20",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.5795,
+      "rvol": 1.475,
+      "exit_reason": "SL",
+      "holding_days": 9,
+      "r_multiple": -1.0343,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_028",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_028.png",
+    "anon_setup": {
+      "ticker": "ASSET_028",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 142.83,
+      "change_pct": -3.030847186639284,
+      "sl_price": 136.98,
+      "sl_pct": 4.1,
+      "tp1_price": 148.96,
+      "tp2_price": 163.26,
+      "rsi_val": 31.39211064541996,
+      "rvol": 1.9969105275810695
+    },
+    "ground_truth": {
+      "real_ticker": "ABT",
+      "signal_date": "2024-04-17",
+      "entry_date": "2024-04-18",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0478,
+      "rvol": 1.997,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": -0.4892,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_029",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_029.png",
+    "anon_setup": {
+      "ticker": "ASSET_029",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 58.38,
+      "change_pct": -4.9240527598241535,
+      "sl_price": 54.59,
+      "sl_pct": 6.49,
+      "tp1_price": 63.47,
+      "tp2_price": 69.27,
+      "rsi_val": 27.076007327145476,
+      "rvol": 1.5314980242588998
+    },
+    "ground_truth": {
+      "real_ticker": "PINS",
+      "signal_date": "2024-07-24",
+      "entry_date": "2024-07-25",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3413,
+      "rvol": 1.531,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 5,
+      "r_multiple": -1.4499,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_030",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_030.png",
+    "anon_setup": {
+      "ticker": "ASSET_030",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 101.93,
+      "change_pct": -1.0361619014689423,
+      "sl_price": 98.35,
+      "sl_pct": 3.52,
+      "tp1_price": 106.32,
+      "tp2_price": 111.92,
+      "rsi_val": 33.403178203975884,
+      "rvol": 1.4607625364183818
+    },
+    "ground_truth": {
+      "real_ticker": "DUK",
+      "signal_date": "2024-02-09",
+      "entry_date": "2024-02-12",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2247,
+      "rvol": 1.461,
+      "exit_reason": "TP1",
+      "holding_days": 18,
+      "r_multiple": 1.2055,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_031",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_031.png",
+    "anon_setup": {
+      "ticker": "ASSET_031",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 158.95,
+      "change_pct": 0.1290934185900742,
+      "sl_price": 149.79,
+      "sl_pct": 5.76,
+      "tp1_price": 172.82,
+      "tp2_price": 193.95,
+      "rsi_val": 34.282514710705726,
+      "rvol": 1.2343240473306625
+    },
+    "ground_truth": {
+      "real_ticker": "CMG",
+      "signal_date": "2022-10-03",
+      "entry_date": "2022-10-04",
+      "year": 2022,
+      "score": 4,
+      "rr_tp1": 1.5144,
+      "rvol": 1.234,
+      "exit_reason": "SL",
+      "holding_days": 6,
+      "r_multiple": -1.0343,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_032",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_032.png",
+    "anon_setup": {
+      "ticker": "ASSET_032",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 87.87,
+      "change_pct": -3.657312459406397,
+      "sl_price": 83.09,
+      "sl_pct": 5.44,
+      "tp1_price": 96.19,
+      "tp2_price": 104.05,
+      "rsi_val": 30.852868379485926,
+      "rvol": 2.878173375227911
+    },
+    "ground_truth": {
+      "real_ticker": "CHRW",
+      "signal_date": "2022-09-16",
+      "entry_date": "2022-09-19",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.7415,
+      "rvol": 2.878,
+      "exit_reason": "SL",
+      "holding_days": 5,
+      "r_multiple": -1.0357,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_033",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_033.png",
+    "anon_setup": {
+      "ticker": "ASSET_033",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 59.31,
+      "change_pct": 1.7129261293923188,
+      "sl_price": 56.35,
+      "sl_pct": 4.99,
+      "tp1_price": 62.54,
+      "tp2_price": 67.83,
+      "rsi_val": 40.3429976206651,
+      "rvol": 1.6692141224897472
+    },
+    "ground_truth": {
+      "real_ticker": "NRG",
+      "signal_date": "2022-01-21",
+      "entry_date": "2022-01-24",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0936,
+      "rvol": 1.669,
+      "exit_reason": "TP1",
+      "holding_days": 13,
+      "r_multiple": 1.325,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_034",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_034.png",
+    "anon_setup": {
+      "ticker": "ASSET_034",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 157.07,
+      "change_pct": -0.0059397630131930905,
+      "sl_price": 150.66,
+      "sl_pct": 4.08,
+      "tp1_price": 164.91,
+      "tp2_price": 176.54,
+      "rsi_val": 30.78795763377306,
+      "rvol": 0.9659723592919629
+    },
+    "ground_truth": {
+      "real_ticker": "EXE",
+      "signal_date": "2024-06-20",
+      "entry_date": "2024-06-21",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2236,
+      "rvol": 0.966,
+      "exit_reason": "SL",
+      "holding_days": 20,
+      "r_multiple": -1.0482,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_035",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_035.png",
+    "anon_setup": {
+      "ticker": "ASSET_035",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 155.4,
+      "change_pct": -0.21221102755766144,
+      "sl_price": 152.26,
+      "sl_pct": 2.02,
+      "tp1_price": 161.52,
+      "tp2_price": 171.58,
+      "rsi_val": 32.20909063299423,
+      "rvol": 2.4027690371302706
+    },
+    "ground_truth": {
+      "real_ticker": "CHT",
+      "signal_date": "2024-10-11",
+      "entry_date": "2024-10-14",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.9495,
+      "rvol": 2.403,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.191,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_036",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_036.png",
+    "anon_setup": {
+      "ticker": "ASSET_036",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 125.75,
+      "change_pct": 0.8156389202425908,
+      "sl_price": 120.2,
+      "sl_pct": 4.42,
+      "tp1_price": 135.42,
+      "tp2_price": 145.83,
+      "rsi_val": 32.497671248241986,
+      "rvol": 1.4304871536225003
+    },
+    "ground_truth": {
+      "real_ticker": "FAST",
+      "signal_date": "2024-04-12",
+      "entry_date": "2024-04-15",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.7412,
+      "rvol": 1.43,
+      "exit_reason": "SL",
+      "holding_days": 3,
+      "r_multiple": -1.045,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_037",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_037.png",
+    "anon_setup": {
+      "ticker": "ASSET_037",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 75.75,
+      "change_pct": -4.046740603709146,
+      "sl_price": 71.79,
+      "sl_pct": 5.23,
+      "tp1_price": 82.18,
+      "tp2_price": 88.4,
+      "rsi_val": 33.40534794500111,
+      "rvol": 1.7218496908473395
+    },
+    "ground_truth": {
+      "real_ticker": "BRO",
+      "signal_date": "2022-04-26",
+      "entry_date": "2022-04-27",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.6212,
+      "rvol": 1.722,
+      "exit_reason": "SL",
+      "holding_days": 3,
+      "r_multiple": -1.0372,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_038",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_038.png",
+    "anon_setup": {
+      "ticker": "ASSET_038",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 105.61,
+      "change_pct": -4.120479030879682,
+      "sl_price": 101.96,
+      "sl_pct": 3.45,
+      "tp1_price": 109.68,
+      "tp2_price": 114.71,
+      "rsi_val": 32.790441375678995,
+      "rvol": 2.651330256385472
+    },
+    "ground_truth": {
+      "real_ticker": "COR",
+      "signal_date": "2024-05-01",
+      "entry_date": "2024-05-02",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.1141,
+      "rvol": 2.651,
+      "exit_reason": "SL",
+      "holding_days": 13,
+      "r_multiple": -1.0568,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_039",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_039.png",
+    "anon_setup": {
+      "ticker": "ASSET_039",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 56.9,
+      "change_pct": -2.249522197194211,
+      "sl_price": 54.35,
+      "sl_pct": 4.49,
+      "tp1_price": 60.91,
+      "tp2_price": 65.37,
+      "rsi_val": 34.1617997590547,
+      "rvol": 1.5863104593891526
+    },
+    "ground_truth": {
+      "real_ticker": "CTVA",
+      "signal_date": "2024-06-10",
+      "entry_date": "2024-06-11",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.5709,
+      "rvol": 1.586,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": -0.0782,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_040",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_040.png",
+    "anon_setup": {
+      "ticker": "ASSET_040",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 119.05,
+      "change_pct": -1.5967681726114096,
+      "sl_price": 112.9,
+      "sl_pct": 5.16,
+      "tp1_price": 127.14,
+      "tp2_price": 137.27,
+      "rsi_val": 34.315276915818984,
+      "rvol": 1.8298668223059373
+    },
+    "ground_truth": {
+      "real_ticker": "RYAN",
+      "signal_date": "2024-12-10",
+      "entry_date": "2024-12-11",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3163,
+      "rvol": 1.83,
+      "exit_reason": "SL",
+      "holding_days": 6,
+      "r_multiple": -1.0379,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_041",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_041.png",
+    "anon_setup": {
+      "ticker": "ASSET_041",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 84.88,
+      "change_pct": 0.9666055166960242,
+      "sl_price": 80.95,
+      "sl_pct": 4.63,
+      "tp1_price": 88.81,
+      "tp2_price": 90.59,
+      "rsi_val": 67.33367833435328,
+      "rvol": 1.466091075267581
+    },
+    "ground_truth": {
+      "real_ticker": "PBA",
+      "signal_date": "2022-03-18",
+      "entry_date": "2022-03-21",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0004,
+      "rvol": 1.466,
+      "exit_reason": "TP1",
+      "holding_days": 5,
+      "r_multiple": 0.7206,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_042",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_042.png",
+    "anon_setup": {
+      "ticker": "ASSET_042",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 140.9,
+      "change_pct": -2.0104049279236746,
+      "sl_price": 134.81,
+      "sl_pct": 4.32,
+      "tp1_price": 152.2,
+      "tp2_price": 165.73,
+      "rsi_val": 30.050062090500433,
+      "rvol": 1.405000838837132
+    },
+    "ground_truth": {
+      "real_ticker": "ADP",
+      "signal_date": "2022-01-20",
+      "entry_date": "2022-01-21",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.8569,
+      "rvol": 1.405,
+      "exit_reason": "SL",
+      "holding_days": 2,
+      "r_multiple": -1.0453,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_043",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_043.png",
+    "anon_setup": {
+      "ticker": "ASSET_043",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 96.45,
+      "change_pct": 0.6232526498976677,
+      "sl_price": 92.5,
+      "sl_pct": 4.1,
+      "tp1_price": 102.76,
+      "tp2_price": 111.71,
+      "rsi_val": 31.500359080084422,
+      "rvol": 1.7389082923795676
+    },
+    "ground_truth": {
+      "real_ticker": "CRH",
+      "signal_date": "2024-12-20",
+      "entry_date": "2024-12-23",
+      "year": 2024,
+      "score": 4,
+      "rr_tp1": 1.5949,
+      "rvol": 1.739,
+      "exit_reason": "TP1",
+      "holding_days": 18,
+      "r_multiple": 1.4373,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_044",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_044.png",
+    "anon_setup": {
+      "ticker": "ASSET_044",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 62.32,
+      "change_pct": -5.342977341393451,
+      "sl_price": 59.23,
+      "sl_pct": 4.95,
+      "tp1_price": 67.42,
+      "tp2_price": 71.92,
+      "rsi_val": 26.52637339400053,
+      "rvol": 1.6823953635054565
+    },
+    "ground_truth": {
+      "real_ticker": "AEP",
+      "signal_date": "2022-06-13",
+      "entry_date": "2022-06-14",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.6541,
+      "rvol": 1.682,
+      "exit_reason": "SL",
+      "holding_days": 3,
+      "r_multiple": -1.0394,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_045",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_045.png",
+    "anon_setup": {
+      "ticker": "ASSET_045",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 72.63,
+      "change_pct": -2.020837839222293,
+      "sl_price": 69.37,
+      "sl_pct": 4.49,
+      "tp1_price": 76.76,
+      "tp2_price": 81.18,
+      "rsi_val": 33.92345898184037,
+      "rvol": 2.2876514350563064
+    },
+    "ground_truth": {
+      "real_ticker": "DHR",
+      "signal_date": "2024-10-23",
+      "entry_date": "2024-10-24",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2647,
+      "rvol": 2.288,
+      "exit_reason": "SL",
+      "holding_days": 3,
+      "r_multiple": -1.0434,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_046",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_046.png",
+    "anon_setup": {
+      "ticker": "ASSET_046",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 119.59,
+      "change_pct": -0.7907598114573561,
+      "sl_price": 112.74,
+      "sl_pct": 5.73,
+      "tp1_price": 127.64,
+      "tp2_price": 138.08,
+      "rsi_val": 33.908745714473966,
+      "rvol": 1.6772493111297473
+    },
+    "ground_truth": {
+      "real_ticker": "WMS",
+      "signal_date": "2024-04-19",
+      "entry_date": "2024-04-22",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.174,
+      "rvol": 1.677,
+      "exit_reason": "TP1",
+      "holding_days": 10,
+      "r_multiple": 0.9796,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_047",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_047.png",
+    "anon_setup": {
+      "ticker": "ASSET_047",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 83.22,
+      "change_pct": -5.3177831045001405,
+      "sl_price": 79.97,
+      "sl_pct": 3.9,
+      "tp1_price": 88.63,
+      "tp2_price": 93.32,
+      "rsi_val": 31.567921419061506,
+      "rvol": 1.5747490285760393
+    },
+    "ground_truth": {
+      "real_ticker": "ABBV",
+      "signal_date": "2024-04-04",
+      "entry_date": "2024-04-05",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.6642,
+      "rvol": 1.575,
+      "exit_reason": "SL",
+      "holding_days": 16,
+      "r_multiple": -1.0502,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_048",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_048.png",
+    "anon_setup": {
+      "ticker": "ASSET_048",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 127.93,
+      "change_pct": 2.1506540205317,
+      "sl_price": 123.24,
+      "sl_pct": 3.66,
+      "tp1_price": 133.07,
+      "tp2_price": 135.73,
+      "rsi_val": 55.095703703699414,
+      "rvol": 1.4091524505821824
+    },
+    "ground_truth": {
+      "real_ticker": "MUSA",
+      "signal_date": "2024-02-07",
+      "entry_date": "2024-02-08",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0962,
+      "rvol": 1.409,
+      "exit_reason": "TP1",
+      "holding_days": 1,
+      "r_multiple": 0.2998,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_049",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_049.png",
+    "anon_setup": {
+      "ticker": "ASSET_049",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 131.92,
+      "change_pct": 1.5779732725216322,
+      "sl_price": 126.63,
+      "sl_pct": 4.01,
+      "tp1_price": 137.71,
+      "tp2_price": 140.47,
+      "rsi_val": 52.231225211265325,
+      "rvol": 1.4239214666266096
+    },
+    "ground_truth": {
+      "real_ticker": "JNJ",
+      "signal_date": "2022-06-22",
+      "entry_date": "2022-06-23",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0957,
+      "rvol": 1.424,
+      "exit_reason": "SL",
+      "holding_days": 18,
+      "r_multiple": -1.0493,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_050",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_050.png",
+    "anon_setup": {
+      "ticker": "ASSET_050",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 138.84,
+      "change_pct": -2.2846446684775716,
+      "sl_price": 133.41,
+      "sl_pct": 3.91,
+      "tp1_price": 146.8,
+      "tp2_price": 155.84,
+      "rsi_val": 32.23370158681736,
+      "rvol": 1.9875388554918043
+    },
+    "ground_truth": {
+      "real_ticker": "ICE",
+      "signal_date": "2022-01-14",
+      "entry_date": "2022-01-18",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.4656,
+      "rvol": 1.988,
+      "exit_reason": "SL",
+      "holding_days": 9,
+      "r_multiple": -1.0498,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_051",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_051.png",
+    "anon_setup": {
+      "ticker": "ASSET_051",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 122.65,
+      "change_pct": 0.15552455907949514,
+      "sl_price": 115.61,
+      "sl_pct": 5.75,
+      "tp1_price": 130.46,
+      "tp2_price": 143.03,
+      "rsi_val": 37.14266039773837,
+      "rvol": 0.8843200479045649
+    },
+    "ground_truth": {
+      "real_ticker": "TEVA",
+      "signal_date": "2024-04-22",
+      "entry_date": "2024-04-23",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.1081,
+      "rvol": 0.884,
+      "exit_reason": "TP1",
+      "holding_days": 4,
+      "r_multiple": 0.991,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_052",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_052.png",
+    "anon_setup": {
+      "ticker": "ASSET_052",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 73.04,
+      "change_pct": -0.49910888329356484,
+      "sl_price": 68.54,
+      "sl_pct": 6.17,
+      "tp1_price": 77.56,
+      "tp2_price": 86.05,
+      "rsi_val": 43.70722823902526,
+      "rvol": 0.4497867390461419
+    },
+    "ground_truth": {
+      "real_ticker": "CFR",
+      "signal_date": "2024-08-09",
+      "entry_date": "2024-08-12",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0018,
+      "rvol": 0.45,
+      "exit_reason": "TP1",
+      "holding_days": 10,
+      "r_multiple": 0.8193,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_053",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_053.png",
+    "anon_setup": {
+      "ticker": "ASSET_053",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 137.67,
+      "change_pct": -0.37776484515959086,
+      "sl_price": 133.59,
+      "sl_pct": 2.96,
+      "tp1_price": 144.94,
+      "tp2_price": 147.83,
+      "rsi_val": 58.51714225876506,
+      "rvol": 1.8231665524331735
+    },
+    "ground_truth": {
+      "real_ticker": "IX",
+      "signal_date": "2022-01-24",
+      "entry_date": "2022-01-25",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.7811,
+      "rvol": 1.823,
+      "exit_reason": "SL",
+      "holding_days": 3,
+      "r_multiple": -1.064,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_054",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_054.png",
+    "anon_setup": {
+      "ticker": "ASSET_054",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 87.77,
+      "change_pct": 0.8631721084969858,
+      "sl_price": 84.52,
+      "sl_pct": 3.7,
+      "tp1_price": 91.03,
+      "tp2_price": 92.85,
+      "rsi_val": 50.59559006071918,
+      "rvol": 0.7672523863730085
+    },
+    "ground_truth": {
+      "real_ticker": "AAPL",
+      "signal_date": "2024-02-06",
+      "entry_date": "2024-02-07",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0049,
+      "rvol": 0.767,
+      "exit_reason": "SL",
+      "holding_days": 6,
+      "r_multiple": -1.0535,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_055",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_055.png",
+    "anon_setup": {
+      "ticker": "ASSET_055",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 63.51,
+      "change_pct": 2.557952530288029,
+      "sl_price": 60.25,
+      "sl_pct": 5.14,
+      "tp1_price": 67.53,
+      "tp2_price": 68.88,
+      "rsi_val": 54.379003477228004,
+      "rvol": 1.4623295399593796
+    },
+    "ground_truth": {
+      "real_ticker": "SCI",
+      "signal_date": "2022-06-24",
+      "entry_date": "2022-06-27",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.233,
+      "rvol": 1.462,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 1.0582,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_056",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_056.png",
+    "anon_setup": {
+      "ticker": "ASSET_056",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 159.24,
+      "change_pct": 2.355380113462847,
+      "sl_price": 153.03,
+      "sl_pct": 3.9,
+      "tp1_price": 167.67,
+      "tp2_price": 171.04,
+      "rsi_val": 56.75465804005681,
+      "rvol": 1.7294762610764403
+    },
+    "ground_truth": {
+      "real_ticker": "INFY",
+      "signal_date": "2022-01-10",
+      "entry_date": "2022-01-11",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.3583,
+      "rvol": 1.729,
+      "exit_reason": "TP1",
+      "holding_days": 2,
+      "r_multiple": 1.1965,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_057",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_057.png",
+    "anon_setup": {
+      "ticker": "ASSET_057",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 87.12,
+      "change_pct": -0.9011170457810882,
+      "sl_price": 82.29,
+      "sl_pct": 5.54,
+      "tp1_price": 96.01,
+      "tp2_price": 107.16,
+      "rsi_val": 25.341840815026686,
+      "rvol": 2.090279667724482
+    },
+    "ground_truth": {
+      "real_ticker": "ED",
+      "signal_date": "2022-06-17",
+      "entry_date": "2022-06-21",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.844,
+      "rvol": 2.09,
+      "exit_reason": "TP1",
+      "holding_days": 8,
+      "r_multiple": 1.8061,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_058",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_058.png",
+    "anon_setup": {
+      "ticker": "ASSET_058",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 146.2,
+      "change_pct": -2.4691623021665094,
+      "sl_price": 138.9,
+      "sl_pct": 4.99,
+      "tp1_price": 159.33,
+      "tp2_price": 173.63,
+      "rsi_val": 29.563828437823034,
+      "rvol": 1.7573710612676883
+    },
+    "ground_truth": {
+      "real_ticker": "T",
+      "signal_date": "2022-06-16",
+      "entry_date": "2022-06-17",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.7981,
+      "rvol": 1.757,
+      "exit_reason": "TP1",
+      "holding_days": 4,
+      "r_multiple": 1.5644,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_059",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_059.png",
+    "anon_setup": {
+      "ticker": "ASSET_059",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 133.31,
+      "change_pct": -2.42656823570175,
+      "sl_price": 126.76,
+      "sl_pct": 4.91,
+      "tp1_price": 141.31,
+      "tp2_price": 152.67,
+      "rsi_val": 37.82317170990547,
+      "rvol": 1.563603649036299
+    },
+    "ground_truth": {
+      "real_ticker": "UMC",
+      "signal_date": "2024-01-17",
+      "entry_date": "2024-01-18",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.222,
+      "rvol": 1.564,
+      "exit_reason": "TP1",
+      "holding_days": 3,
+      "r_multiple": 0.7531,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_060",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_060.png",
+    "anon_setup": {
+      "ticker": "ASSET_060",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 106.48,
+      "change_pct": -1.0809707488150526,
+      "sl_price": 101.85,
+      "sl_pct": 4.35,
+      "tp1_price": 111.26,
+      "tp2_price": 119.25,
+      "rsi_val": 41.0293431267016,
+      "rvol": 1.4969942123081486
+    },
+    "ground_truth": {
+      "real_ticker": "MKC",
+      "signal_date": "2022-02-28",
+      "entry_date": "2022-03-01",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.033,
+      "rvol": 1.497,
+      "exit_reason": "TP1",
+      "holding_days": 3,
+      "r_multiple": 1.0141,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_061",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_061.png",
+    "anon_setup": {
+      "ticker": "ASSET_061",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 94.77,
+      "change_pct": -4.0473386454722355,
+      "sl_price": 91.53,
+      "sl_pct": 3.43,
+      "tp1_price": 98.99,
+      "tp2_price": 103.92,
+      "rsi_val": 34.54088177970556,
+      "rvol": 3.2633025721578637
+    },
+    "ground_truth": {
+      "real_ticker": "PBA",
+      "signal_date": "2024-11-06",
+      "entry_date": "2024-11-07",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.3001,
+      "rvol": 3.263,
+      "exit_reason": "TP1",
+      "holding_days": 9,
+      "r_multiple": 1.1144,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_062",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_062.png",
+    "anon_setup": {
+      "ticker": "ASSET_062",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 120.02,
+      "change_pct": -4.855866028326598,
+      "sl_price": 112.36,
+      "sl_pct": 6.38,
+      "tp1_price": 135.14,
+      "tp2_price": 147.1,
+      "rsi_val": 32.83619912179114,
+      "rvol": 2.1818222578764095
+    },
+    "ground_truth": {
+      "real_ticker": "BHP",
+      "signal_date": "2022-04-22",
+      "entry_date": "2022-04-25",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.9763,
+      "rvol": 2.182,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.5091,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_063",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_063.png",
+    "anon_setup": {
+      "ticker": "ASSET_063",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 126.29,
+      "change_pct": 2.6449505706295002,
+      "sl_price": 119.14,
+      "sl_pct": 5.66,
+      "tp1_price": 138.45,
+      "tp2_price": 154.66,
+      "rsi_val": 33.2645216332691,
+      "rvol": 1.5792754272966856
+    },
+    "ground_truth": {
+      "real_ticker": "RNR",
+      "signal_date": "2024-12-19",
+      "entry_date": "2024-12-20",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.7024,
+      "rvol": 1.579,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.5838,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_064",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_064.png",
+    "anon_setup": {
+      "ticker": "ASSET_064",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 71.56,
+      "change_pct": -5.7291206734406614,
+      "sl_price": 68.1,
+      "sl_pct": 4.83,
+      "tp1_price": 75.81,
+      "tp2_price": 81.43,
+      "rsi_val": 33.01196203387042,
+      "rvol": 2.2415383717082853
+    },
+    "ground_truth": {
+      "real_ticker": "LULU",
+      "signal_date": "2024-01-31",
+      "entry_date": "2024-02-01",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2304,
+      "rvol": 2.242,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.5141,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_065",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_065.png",
+    "anon_setup": {
+      "ticker": "ASSET_065",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 99.6,
+      "change_pct": -2.506195744164698,
+      "sl_price": 94.67,
+      "sl_pct": 4.94,
+      "tp1_price": 104.85,
+      "tp2_price": 111.91,
+      "rsi_val": 33.865184684408604,
+      "rvol": 1.4746319865536885
+    },
+    "ground_truth": {
+      "real_ticker": "HUM",
+      "signal_date": "2022-12-15",
+      "entry_date": "2022-12-16",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0658,
+      "rvol": 1.475,
+      "exit_reason": "SL",
+      "holding_days": 15,
+      "r_multiple": -1.0393,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_066",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_066.png",
+    "anon_setup": {
+      "ticker": "ASSET_066",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 122.5,
+      "change_pct": -2.713511714972712,
+      "sl_price": 115.5,
+      "sl_pct": 5.71,
+      "tp1_price": 134.82,
+      "tp2_price": 145.73,
+      "rsi_val": 30.870789397911494,
+      "rvol": 1.7303769432363305
+    },
+    "ground_truth": {
+      "real_ticker": "NYT",
+      "signal_date": "2024-02-08",
+      "entry_date": "2024-02-09",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.7608,
+      "rvol": 1.73,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": -0.2229,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_067",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_067.png",
+    "anon_setup": {
+      "ticker": "ASSET_067",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 71.4,
+      "change_pct": 1.0319608814077166,
+      "sl_price": 67.3,
+      "sl_pct": 5.74,
+      "tp1_price": 75.52,
+      "tp2_price": 85.33,
+      "rsi_val": 36.69790768715373,
+      "rvol": 1.5339812638153048
+    },
+    "ground_truth": {
+      "real_ticker": "CMG",
+      "signal_date": "2022-10-11",
+      "entry_date": "2022-10-12",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0044,
+      "rvol": 1.534,
+      "exit_reason": "TP1",
+      "holding_days": 3,
+      "r_multiple": 0.86,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_068",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_068.png",
+    "anon_setup": {
+      "ticker": "ASSET_068",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 155.73,
+      "change_pct": -2.868118398023625,
+      "sl_price": 150.3,
+      "sl_pct": 3.48,
+      "tp1_price": 166.81,
+      "tp2_price": 179.01,
+      "rsi_val": 31.647733196511624,
+      "rvol": 2.256030167089266
+    },
+    "ground_truth": {
+      "real_ticker": "BCE",
+      "signal_date": "2022-04-29",
+      "entry_date": "2022-05-02",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 2.0425,
+      "rvol": 2.256,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.4063,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_069",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_069.png",
+    "anon_setup": {
+      "ticker": "ASSET_069",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 84.55,
+      "change_pct": -2.327002394389738,
+      "sl_price": 81.06,
+      "sl_pct": 4.12,
+      "tp1_price": 89.0,
+      "tp2_price": 97.22,
+      "rsi_val": 33.43838010009446,
+      "rvol": 1.6534315225515819
+    },
+    "ground_truth": {
+      "real_ticker": "SBS",
+      "signal_date": "2024-10-09",
+      "entry_date": "2024-10-10",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.2771,
+      "rvol": 1.653,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.3715,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_070",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_070.png",
+    "anon_setup": {
+      "ticker": "ASSET_070",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 137.69,
+      "change_pct": -0.5468723831301979,
+      "sl_price": 131.08,
+      "sl_pct": 4.8,
+      "tp1_price": 144.87,
+      "tp2_price": 155.91,
+      "rsi_val": 41.063171710958294,
+      "rvol": 1.7816485248331826
+    },
+    "ground_truth": {
+      "real_ticker": "HWM",
+      "signal_date": "2024-06-25",
+      "entry_date": "2024-06-26",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0868,
+      "rvol": 1.782,
+      "exit_reason": "TP1",
+      "holding_days": 19,
+      "r_multiple": 1.06,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_071",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_071.png",
+    "anon_setup": {
+      "ticker": "ASSET_071",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 115.33,
+      "change_pct": 0.6587576197315136,
+      "sl_price": 111.0,
+      "sl_pct": 3.75,
+      "tp1_price": 122.61,
+      "tp2_price": 125.06,
+      "rsi_val": 56.029265529080945,
+      "rvol": 1.9489096836427902
+    },
+    "ground_truth": {
+      "real_ticker": "APH",
+      "signal_date": "2022-09-12",
+      "entry_date": "2022-09-13",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.6825,
+      "rvol": 1.949,
+      "exit_reason": "SL",
+      "holding_days": 4,
+      "r_multiple": -1.0509,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_072",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_072.png",
+    "anon_setup": {
+      "ticker": "ASSET_072",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 156.5,
+      "change_pct": -0.37450686978801545,
+      "sl_price": 151.43,
+      "sl_pct": 3.23,
+      "tp1_price": 164.27,
+      "tp2_price": 174.81,
+      "rsi_val": 34.970608997763776,
+      "rvol": 1.5808178670805286
+    },
+    "ground_truth": {
+      "real_ticker": "FTS",
+      "signal_date": "2022-05-03",
+      "entry_date": "2022-05-04",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.5348,
+      "rvol": 1.581,
+      "exit_reason": "TP1",
+      "holding_days": 11,
+      "r_multiple": 1.1761,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_073",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_073.png",
+    "anon_setup": {
+      "ticker": "ASSET_073",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 45.43,
+      "change_pct": 0.5279970205038159,
+      "sl_price": 42.87,
+      "sl_pct": 5.63,
+      "tp1_price": 48.87,
+      "tp2_price": 53.43,
+      "rsi_val": 37.18496192000973,
+      "rvol": 0.8046127182724764
+    },
+    "ground_truth": {
+      "real_ticker": "GE",
+      "signal_date": "2022-12-19",
+      "entry_date": "2022-12-20",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.3436,
+      "rvol": 0.805,
+      "exit_reason": "TP1",
+      "holding_days": 8,
+      "r_multiple": 1.3124,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_074",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_074.png",
+    "anon_setup": {
+      "ticker": "ASSET_074",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 98.62,
+      "change_pct": -0.1470087206593257,
+      "sl_price": 93.78,
+      "sl_pct": 4.91,
+      "tp1_price": 104.15,
+      "tp2_price": 111.56,
+      "rsi_val": 39.15728768657936,
+      "rvol": 1.7906009544149355
+    },
+    "ground_truth": {
+      "real_ticker": "AMX",
+      "signal_date": "2022-04-28",
+      "entry_date": "2022-04-29",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.1422,
+      "rvol": 1.791,
+      "exit_reason": "SL",
+      "holding_days": 2,
+      "r_multiple": -1.0398,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_075",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_075.png",
+    "anon_setup": {
+      "ticker": "ASSET_075",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 97.23,
+      "change_pct": 0.9241819009982256,
+      "sl_price": 91.63,
+      "sl_pct": 5.76,
+      "tp1_price": 104.49,
+      "tp2_price": 113.94,
+      "rsi_val": 34.433907246629104,
+      "rvol": 1.3607950775591733
+    },
+    "ground_truth": {
+      "real_ticker": "EFX",
+      "signal_date": "2022-01-11",
+      "entry_date": "2022-01-12",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.2978,
+      "rvol": 1.361,
+      "exit_reason": "SL",
+      "holding_days": 3,
+      "r_multiple": -1.034,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_076",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_076.png",
+    "anon_setup": {
+      "ticker": "ASSET_076",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 121.82,
+      "change_pct": -1.4365082795165878,
+      "sl_price": 117.66,
+      "sl_pct": 3.42,
+      "tp1_price": 127.7,
+      "tp2_price": 135.55,
+      "rsi_val": 34.63696604664756,
+      "rvol": 1.5996272398529219
+    },
+    "ground_truth": {
+      "real_ticker": "ADC",
+      "signal_date": "2022-09-02",
+      "entry_date": "2022-09-06",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.4103,
+      "rvol": 1.6,
+      "exit_reason": "SL",
+      "holding_days": 8,
+      "r_multiple": -1.0583,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_077",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_077.png",
+    "anon_setup": {
+      "ticker": "ASSET_077",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 72.3,
+      "change_pct": -0.35945864318712034,
+      "sl_price": 67.92,
+      "sl_pct": 6.07,
+      "tp1_price": 76.89,
+      "tp2_price": 83.41,
+      "rsi_val": 34.90283885868914,
+      "rvol": 1.6675858316236865
+    },
+    "ground_truth": {
+      "real_ticker": "ODFL",
+      "signal_date": "2022-01-12",
+      "entry_date": "2022-01-13",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0442,
+      "rvol": 1.668,
+      "exit_reason": "SL",
+      "holding_days": 5,
+      "r_multiple": -1.0322,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_078",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_078.png",
+    "anon_setup": {
+      "ticker": "ASSET_078",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 74.84,
+      "change_pct": -4.101362397397044,
+      "sl_price": 70.31,
+      "sl_pct": 6.06,
+      "tp1_price": 81.47,
+      "tp2_price": 90.94,
+      "rsi_val": 34.521576235379285,
+      "rvol": 1.4023897260468763
+    },
+    "ground_truth": {
+      "real_ticker": "OKTA",
+      "signal_date": "2024-04-15",
+      "entry_date": "2024-04-16",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.4606,
+      "rvol": 1.402,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.686,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_079",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_079.png",
+    "anon_setup": {
+      "ticker": "ASSET_079",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 137.39,
+      "change_pct": 0.3032316715975344,
+      "sl_price": 129.89,
+      "sl_pct": 5.46,
+      "tp1_price": 147.23,
+      "tp2_price": 161.79,
+      "rsi_val": 33.348648332226475,
+      "rvol": 0.49404976559682656
+    },
+    "ground_truth": {
+      "real_ticker": "CSL",
+      "signal_date": "2022-09-27",
+      "entry_date": "2022-09-28",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.3096,
+      "rvol": 0.494,
+      "exit_reason": "TP1",
+      "holding_days": 5,
+      "r_multiple": 1.1118,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_080",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_080.png",
+    "anon_setup": {
+      "ticker": "ASSET_080",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 65.97,
+      "change_pct": -1.749544701766745,
+      "sl_price": 63.44,
+      "sl_pct": 3.83,
+      "tp1_price": 69.08,
+      "tp2_price": 73.97,
+      "rsi_val": 30.423582662864135,
+      "rvol": 1.5005027757749376
+    },
+    "ground_truth": {
+      "real_ticker": "MRK",
+      "signal_date": "2022-08-31",
+      "entry_date": "2022-09-01",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.2333,
+      "rvol": 1.501,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.4676,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_081",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_081.png",
+    "anon_setup": {
+      "ticker": "ASSET_081",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 65.96,
+      "change_pct": -4.287510772463475,
+      "sl_price": 63.3,
+      "sl_pct": 4.05,
+      "tp1_price": 69.87,
+      "tp2_price": 73.71,
+      "rsi_val": 34.49135693604802,
+      "rvol": 4.184475398086691
+    },
+    "ground_truth": {
+      "real_ticker": "SONY",
+      "signal_date": "2024-02-14",
+      "entry_date": "2024-02-15",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.4617,
+      "rvol": 4.184,
+      "exit_reason": "SL",
+      "holding_days": 4,
+      "r_multiple": -1.0481,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_082",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_082.png",
+    "anon_setup": {
+      "ticker": "ASSET_082",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 133.53,
+      "change_pct": -0.4438631161408647,
+      "sl_price": 127.12,
+      "sl_pct": 4.8,
+      "tp1_price": 139.97,
+      "tp2_price": 151.81,
+      "rsi_val": 36.22103624009378,
+      "rvol": 1.455433275391251
+    },
+    "ground_truth": {
+      "real_ticker": "ROL",
+      "signal_date": "2022-12-14",
+      "entry_date": "2022-12-15",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0039,
+      "rvol": 1.455,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": -0.0687,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_083",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_083.png",
+    "anon_setup": {
+      "ticker": "ASSET_083",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 149.98,
+      "change_pct": -0.7181792141466459,
+      "sl_price": 142.54,
+      "sl_pct": 4.96,
+      "tp1_price": 166.22,
+      "tp2_price": 180.56,
+      "rsi_val": 27.628943425578584,
+      "rvol": 1.5197101497670846
+    },
+    "ground_truth": {
+      "real_ticker": "SNX",
+      "signal_date": "2024-06-26",
+      "entry_date": "2024-06-27",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 2.1848,
+      "rvol": 1.52,
+      "exit_reason": "SL",
+      "holding_days": 6,
+      "r_multiple": -1.0394,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_084",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_084.png",
+    "anon_setup": {
+      "ticker": "ASSET_084",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 72.82,
+      "change_pct": 1.8125300369855015,
+      "sl_price": 68.99,
+      "sl_pct": 5.27,
+      "tp1_price": 77.95,
+      "tp2_price": 86.68,
+      "rsi_val": 33.74847629586557,
+      "rvol": 1.3427960706983002
+    },
+    "ground_truth": {
+      "real_ticker": "CSCO",
+      "signal_date": "2022-01-28",
+      "entry_date": "2022-01-31",
+      "year": 2022,
+      "score": 4,
+      "rr_tp1": 1.3354,
+      "rvol": 1.343,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.0781,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_085",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_085.png",
+    "anon_setup": {
+      "ticker": "ASSET_085",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 59.41,
+      "change_pct": -0.2472240780351282,
+      "sl_price": 56.72,
+      "sl_pct": 4.52,
+      "tp1_price": 64.46,
+      "tp2_price": 72.95,
+      "rsi_val": 36.090602282071835,
+      "rvol": 0.9776324707946255
+    },
+    "ground_truth": {
+      "real_ticker": "KEP",
+      "signal_date": "2024-04-03",
+      "entry_date": "2024-04-04",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.8799,
+      "rvol": 0.978,
+      "exit_reason": "SL",
+      "holding_days": 6,
+      "r_multiple": -1.044,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_086",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_086.png",
+    "anon_setup": {
+      "ticker": "ASSET_086",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 119.1,
+      "change_pct": 0.5013523528701003,
+      "sl_price": 114.03,
+      "sl_pct": 4.26,
+      "tp1_price": 125.62,
+      "tp2_price": 139.1,
+      "rsi_val": 30.382411345114676,
+      "rvol": 1.4498089056967167
+    },
+    "ground_truth": {
+      "real_ticker": "WTRG",
+      "signal_date": "2022-01-26",
+      "entry_date": "2022-01-27",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.2865,
+      "rvol": 1.45,
+      "exit_reason": "SL",
+      "holding_days": 2,
+      "r_multiple": -1.0463,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_087",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_087.png",
+    "anon_setup": {
+      "ticker": "ASSET_087",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 135.07,
+      "change_pct": -5.778027388816359,
+      "sl_price": 128.25,
+      "sl_pct": 5.05,
+      "tp1_price": 142.63,
+      "tp2_price": 150.05,
+      "rsi_val": 34.76248087574113,
+      "rvol": 1.77666720037377
+    },
+    "ground_truth": {
+      "real_ticker": "GIS",
+      "signal_date": "2022-03-08",
+      "entry_date": "2022-03-09",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.1077,
+      "rvol": 1.777,
+      "exit_reason": "TP1",
+      "holding_days": 13,
+      "r_multiple": 0.8464,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_088",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_088.png",
+    "anon_setup": {
+      "ticker": "ASSET_088",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 107.91,
+      "change_pct": -0.6932827289123181,
+      "sl_price": 102.02,
+      "sl_pct": 5.46,
+      "tp1_price": 116.36,
+      "tp2_price": 125.54,
+      "rsi_val": 32.61252482999761,
+      "rvol": 2.01427847067762
+    },
+    "ground_truth": {
+      "real_ticker": "MNST",
+      "signal_date": "2022-08-09",
+      "entry_date": "2022-08-10",
+      "year": 2022,
+      "score": 4,
+      "rr_tp1": 1.433,
+      "rvol": 2.014,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 0.0799,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_089",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_089.png",
+    "anon_setup": {
+      "ticker": "ASSET_089",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 51.47,
+      "change_pct": 2.2353582392350018,
+      "sl_price": 49.66,
+      "sl_pct": 3.51,
+      "tp1_price": 53.37,
+      "tp2_price": 54.44,
+      "rsi_val": 56.28161528821875,
+      "rvol": 0.71176715526166
+    },
+    "ground_truth": {
+      "real_ticker": "ETR",
+      "signal_date": "2024-02-01",
+      "entry_date": "2024-02-02",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.0491,
+      "rvol": 0.712,
+      "exit_reason": "SL",
+      "holding_days": 5,
+      "r_multiple": -1.0556,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_090",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_090.png",
+    "anon_setup": {
+      "ticker": "ASSET_090",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 109.78,
+      "change_pct": -3.913885393655172,
+      "sl_price": 105.46,
+      "sl_pct": 3.94,
+      "tp1_price": 117.07,
+      "tp2_price": 124.13,
+      "rsi_val": 30.22291772357113,
+      "rvol": 1.4133013149032125
+    },
+    "ground_truth": {
+      "real_ticker": "AWK",
+      "signal_date": "2024-10-07",
+      "entry_date": "2024-10-08",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.6885,
+      "rvol": 1.413,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": -0.5014,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_091",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_091.png",
+    "anon_setup": {
+      "ticker": "ASSET_091",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 74.86,
+      "change_pct": -1.5249668864565906,
+      "sl_price": 72.65,
+      "sl_pct": 2.95,
+      "tp1_price": 78.09,
+      "tp2_price": 82.22,
+      "rsi_val": 29.51524782117839,
+      "rvol": 4.8508640744433364
+    },
+    "ground_truth": {
+      "real_ticker": "SLF",
+      "signal_date": "2024-04-11",
+      "entry_date": "2024-04-12",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.4671,
+      "rvol": 4.851,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 1.5149,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_092",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_092.png",
+    "anon_setup": {
+      "ticker": "ASSET_092",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 134.85,
+      "change_pct": -0.8045918123861311,
+      "sl_price": 127.72,
+      "sl_pct": 5.29,
+      "tp1_price": 146.73,
+      "tp2_price": 161.07,
+      "rsi_val": 34.36537751231076,
+      "rvol": 2.585980246277138
+    },
+    "ground_truth": {
+      "real_ticker": "WIT",
+      "signal_date": "2022-01-13",
+      "entry_date": "2022-01-14",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.6657,
+      "rvol": 2.586,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 5,
+      "r_multiple": -1.1862,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_093",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_093.png",
+    "anon_setup": {
+      "ticker": "ASSET_093",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 120.97,
+      "change_pct": 1.3781853122570769,
+      "sl_price": 115.04,
+      "sl_pct": 4.9,
+      "tp1_price": 127.26,
+      "tp2_price": 129.81,
+      "rsi_val": 51.70352961849275,
+      "rvol": 0.7986031831307501
+    },
+    "ground_truth": {
+      "real_ticker": "PGR",
+      "signal_date": "2022-08-03",
+      "entry_date": "2022-08-04",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0613,
+      "rvol": 0.799,
+      "exit_reason": "TP1",
+      "holding_days": 5,
+      "r_multiple": 1.005,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_094",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_094.png",
+    "anon_setup": {
+      "ticker": "ASSET_094",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 136.28,
+      "change_pct": -0.19995341552234133,
+      "sl_price": 131.85,
+      "sl_pct": 3.25,
+      "tp1_price": 142.73,
+      "tp2_price": 151.15,
+      "rsi_val": 33.15256899445886,
+      "rvol": 1.526895371622554
+    },
+    "ground_truth": {
+      "real_ticker": "UNM",
+      "signal_date": "2024-06-12",
+      "entry_date": "2024-06-13",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.4591,
+      "rvol": 1.527,
+      "exit_reason": "TimeStop",
+      "holding_days": 20,
+      "r_multiple": 1.2827,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_095",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_095.png",
+    "anon_setup": {
+      "ticker": "ASSET_095",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 53.63,
+      "change_pct": -0.23916010006451532,
+      "sl_price": 51.57,
+      "sl_pct": 3.85,
+      "tp1_price": 55.82,
+      "tp2_price": 60.06,
+      "rsi_val": 34.52710513243788,
+      "rvol": 1.0587086326043689
+    },
+    "ground_truth": {
+      "real_ticker": "BNS",
+      "signal_date": "2022-04-25",
+      "entry_date": "2022-04-26",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.0603,
+      "rvol": 1.059,
+      "exit_reason": "SL",
+      "holding_days": 4,
+      "r_multiple": -1.0502,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_096",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_096.png",
+    "anon_setup": {
+      "ticker": "ASSET_096",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 130.17,
+      "change_pct": -3.1508417361638936,
+      "sl_price": 125.44,
+      "sl_pct": 3.63,
+      "tp1_price": 136.87,
+      "tp2_price": 144.47,
+      "rsi_val": 30.29049935022836,
+      "rvol": 2.1969982305872664
+    },
+    "ground_truth": {
+      "real_ticker": "PAYX",
+      "signal_date": "2024-12-18",
+      "entry_date": "2024-12-19",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.4185,
+      "rvol": 2.197,
+      "exit_reason": "TP1",
+      "holding_days": 5,
+      "r_multiple": 0.3304,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_097",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_097.png",
+    "anon_setup": {
+      "ticker": "ASSET_097",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 95.39,
+      "change_pct": -2.0237095233698437,
+      "sl_price": 89.31,
+      "sl_pct": 6.37,
+      "tp1_price": 102.85,
+      "tp2_price": 112.7,
+      "rsi_val": 32.11553633103932,
+      "rvol": 1.5879796758372537
+    },
+    "ground_truth": {
+      "real_ticker": "BRO",
+      "signal_date": "2022-01-27",
+      "entry_date": "2022-01-28",
+      "year": 2022,
+      "score": 3,
+      "rr_tp1": 1.2279,
+      "rvol": 1.588,
+      "exit_reason": "TP1",
+      "holding_days": 4,
+      "r_multiple": 1.1679,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_098",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_098.png",
+    "anon_setup": {
+      "ticker": "ASSET_098",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 119.66,
+      "change_pct": -4.497046111961656,
+      "sl_price": 113.64,
+      "sl_pct": 5.03,
+      "tp1_price": 129.25,
+      "tp2_price": 139.82,
+      "rsi_val": 32.29561271001667,
+      "rvol": 1.6424659762511522
+    },
+    "ground_truth": {
+      "real_ticker": "DPZ",
+      "signal_date": "2024-07-09",
+      "entry_date": "2024-07-10",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.5936,
+      "rvol": 1.642,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 7,
+      "r_multiple": -2.87,
+      "is_win": false
+    }
+  },
+  {
+    "case_id": "ASSET_099",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_099.png",
+    "anon_setup": {
+      "ticker": "ASSET_099",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 147.73,
+      "change_pct": -0.9253339375655996,
+      "sl_price": 142.42,
+      "sl_pct": 3.59,
+      "tp1_price": 155.4,
+      "tp2_price": 166.22,
+      "rsi_val": 34.25044334093917,
+      "rvol": 1.4077823590045648
+    },
+    "ground_truth": {
+      "real_ticker": "TRP",
+      "signal_date": "2024-12-16",
+      "entry_date": "2024-12-17",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.4458,
+      "rvol": 1.408,
+      "exit_reason": "TP1",
+      "holding_days": 12,
+      "r_multiple": 1.5539,
+      "is_win": true
+    }
+  },
+  {
+    "case_id": "ASSET_100",
+    "chart_path": "C:\\Users\\PC\\Documents\\GitHub\\etf-confluence-scanner\\blind_ai_output_100\\charts\\ASSET_100.png",
+    "anon_setup": {
+      "ticker": "ASSET_100",
+      "name": "Anonymous US Equity",
+      "currency": "USD",
+      "close": 149.48,
+      "change_pct": -2.3718933966724705,
+      "sl_price": 144.04,
+      "sl_pct": 3.64,
+      "tp1_price": 157.05,
+      "tp2_price": 165.49,
+      "rsi_val": 34.132895022499014,
+      "rvol": 2.033687176777623
+    },
+    "ground_truth": {
+      "real_ticker": "GIS",
+      "signal_date": "2024-05-28",
+      "entry_date": "2024-05-29",
+      "year": 2024,
+      "score": 3,
+      "rr_tp1": 1.389,
+      "rvol": 2.034,
+      "exit_reason": "SL (Gap)",
+      "holding_days": 20,
+      "r_multiple": -1.7829,
+      "is_win": false
+    }
+  }
+]

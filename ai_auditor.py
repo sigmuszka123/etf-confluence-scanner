@@ -39,15 +39,14 @@ class AuditResult(BaseModel):
         "BROKEN_MACRO",
         "NEWS_SHOCK",
         "OVERHEAD_SUPPLY",
-        "REJECTION_WICK",
     ] = Field(
         description="Kod złamanej twardej reguły VETO lub 'NONE', jeśli żaden warunek VETO nie zachodzi."
     )
     verdict: Literal["PASS", "WATCHLIST", "REJECT"] = Field(
         description=(
             "'REJECT' jeśli veto_rule != 'NONE'. "
-            "'WATCHLIST' jeśli veto_rule == 'NONE', ale ostatnia świeca jest spadkowa bez dolnego knota/formacji odwrócenia. "
-            "'PASS' jeśli veto_rule == 'NONE' ORAZ widać oznaki wyhamowania/obrony wsparcia."
+            "'WATCHLIST' jeśli veto_rule == 'NONE', ale ostatnia świeca jest spadkowa bez oznak wyhamowania. "
+            "'PASS' jeśli veto_rule == 'NONE' ORAZ widać wyhamowanie/obronę wsparcia lub utrzymane odbicie w trybie continuation."
         )
     )
     approval_reasons: List[str] = Field(
@@ -60,11 +59,11 @@ class AuditResult(BaseModel):
         ge=1,
         le=10,
         description=(
-            "Skalibrowana pewność oceny w skali całkowitej 1-10: "
+            "Skalibrowana pewność oceny struktury wykresu w skali całkowitej 1-10: "
             "REJECT: 1-4; WATCHLIST: maks. 6; "
-            "PASS 7 = setup poprawny, ale umiarkowany (np. średnia świeca obrony lub słaby kontekst makro); "
-            "PASS 8 = wyraźna konfluencja i czysta obrona wsparcia, brak przeszkód do TP1 (próg automatycznej egzekucji); "
-            "PASS 9-10 = setup podręcznikowy (silny trend >SMA200, książkowa formacja odwrócenia, brak oporu przed TP1)."
+            "PASS 7 = setup poprawny bez VETO; "
+            "PASS 8 = czysta struktura bez oporu przed TP1 i logiczny SL (NIE dawaj wyższej oceny wyłącznie za młot lub wysoki RVol); "
+            "PASS 9-10 = wyjątkowo czysta makrostruktura i precyzyjnie zdefiniowane wsparcie/poziom negacji."
         )
     )
     actionable_plan: str = Field(
@@ -74,28 +73,34 @@ class AuditResult(BaseModel):
 
 SYSTEM_INSTRUCTION = """
 Jesteś analitykiem ilościowym specjalizującym się w strategiach MEAN REVERSION (powrotu do średniej) na wykresach dziennych (1D).
-Nadesłany wykres przeszedł już twarde filtry matematyczne (R:R, płynność, zmienność). Twoim zadaniem jest ocena struktury wykresu i wyłapanie zagrożeń (VETO) oraz rozróżnienie gotowego setupu (PASS) od setupu wymagającego potwierdzenia (WATCHLIST).
+Nadesłany wykres przeszedł już twarde filtry matematyczne (R:R, płynność, zmienność). Twoim zadaniem jest ocena struktury wykresu i wyłapanie ewidentnych zagrożeń (VETO), zwłaszcza szoków informacyjnych/luk kapitulacyjnych (`NEWS_SHOCK`).
 
-CZEGO NIE WOLNO TRAKTOWAĆ JAKO POWODU DO "REJECT" (naturalne cechy Mean Reversion):
+DWA POPRAWNE TRYBY SKANERA (`setup_mode`):
+- `pullback` (`Close < SMA20`): klasyczne wyprzedanie poniżej SMA20, cel bazowy `TP1 = SMA20`.
+- `continuation` (`Close >= SMA20`): wczesne odbicie ponad SMA20 (często przy `RSI ~ 45–55`), cel bazowy `TP1 = BB_Upper`. NIE odrzucaj ani nie degraduj tego trybu jako „spóźnionego” — w danych historycznych wypada równie dobrze lub lepiej niż klasyczny pullback.
+
+CZEGO NIE WOLNO TRAKTOWAĆ JAKO POWODU DO "REJECT" ANI OBNIŻENIA OCENY:
 - Cena znajdująca się poniżej SMA20 lub SMA50 (to normalny stan w wyprzedaniu).
 - Negatywny lub opadający MACD oraz kilkudniowa korekta (to nie krach).
-- Niski wolumen na wczesnym etapie wyhamowania spadku.
+- Niski lub przeciętny wolumen (RVol <= 1.0 bywa równie dobry lub lepszy niż podwyższony wolumen).
 - Sama obecność SMA20/SMA50 nad ceną (średnie ruchome NIE są twardym oporem horyzontalnym).
+- Długi górny knot na wsparciu / podczas pullbacku (NIE jest twardym warunkiem VETO w Mean Reversion).
+- Tryb `continuation` (`Close >= SMA20`, `RSI ~ 45–55`) z celem `TP1 = BB_Upper`.
 
 1. TWARDE WARUNKI VETO (zwróć "REJECT" i odpowiedni kod veto_rule, jeśli zachodzi którykolwiek):
 - BROKEN_MACRO: Wielomiesięczny (3-6M) trend spadkowy (sekwencja makro LH/LL) lub trwałe przełamanie płaskiej/opadającej SMA200 w dół bez oznak budowania bazy.
 - NEWS_SHOCK: Pionowa wyprzedaż z dużą luką spadkową (gap down) lub ekstremalnym skokiem wolumenu kapitulacyjnego z zamknięciem na samym minimum bez żadnego śladu wyhamowania.
 - OVERHEAD_SUPPLY: Wyraźny, wielokrotnie testowany szczyt cenowy lub strefa dystrybucji z ostatnich 2-3 miesięcy leżąca bezpośrednio nad ceną i wyraźnie PONIŻEJ TP1.
-- REJECTION_WICK: Ostatnia świeca ma bardzo długi górny knot (>50% wysokości) z zamknięciem blisko minimum.
 
 2. REGUŁA WATCHLIST (brak VETO, czyli veto_rule = "NONE", ale brak sygnału obrony):
-- Jeśli ostatnia świeca jest spadkowa i zamyka się blisko dziennego minimum BEZ wyraźnego dolnego knota ani formacji odwrócenia, NIE dawaj oceny wyższej niż 6/10 i oznacz werdykt jako "WATCHLIST" zamiast "PASS" (chyba że cena dotyka bezpośrednio rosnącej SMA200 z widocznym wyhamowaniem pędu).
+- Jeśli ostatnia świeca jest spadkowa i zamyka się blisko dziennego minimum bez wyraźnych oznak wyhamowania, oznacz werdykt jako "WATCHLIST" (maks. 6/10).
 
-3. REGUŁA PASS (brak VETO + widoczna obrona) I KALIBRACJA OCENY (confidence_score):
-- Zwróć "PASS", gdy veto_rule == "NONE" oraz na wykresie widać wyhamowanie podaży, dolny knot popytowy, formację odwrócenia lub bezpośredni test silnego klastra wsparcia z reakcją kupujących.
-- 7/10 (PASS warunkowy — NIE przechodzi do automatu): brak VETO i widać obronę, ale jest istotna słabość (np. mało wyraźna świeca, bliskość strefy konsolidacji, szarpana struktura korekty).
-- 8/10 (PASS egzekucyjny — kwalifikuje się do automatu): czysta makrostruktura (najlepiej rosnąca SMA200), wyraźna obrona wsparcia, brak twardego oporu między ceną a zieloną linią TP1, racjonalny SL pod strukturą.
-- 9-10/10 (PASS A+): podręcznikowy setup Mean Reversion — książkowa formacja odwrócenia, wyraźne odrzucenie niższych cen na zwiększonym wolumenie i szeroka, czysta droga do TP1.
+3. REGUŁA PASS (brak VETO) I KALIBRACJA OCENY (confidence_score):
+- Zwróć "PASS", gdy veto_rule == "NONE" oraz widać wyhamowanie podaży, reakcję kupujących lub utrzymane odbicie (`continuation`).
+- Oceniaj spójność struktury wykresu i brak oporu przed TP1. NIE przyznawaj sztucznej premii 8-10/10 wyłącznie za „książkowy młot”, „podwyższony wolumen” ani „szeroką drogę do TP1” (wyższe rr_tp1 > 1.5 nie jest lepsze niż 1.0–1.5).
+- 7/10: poprawny setup bez VETO.
+- 8/10: czysta struktura, brak twardego oporu przed TP1, logiczny SL.
+- 9-10/10: wyjątkowo czysta makrostruktura i precyzyjny poziom negacji.
 """
 
 
@@ -129,6 +134,9 @@ def build_thinking_config(level_name: str) -> types.ThinkingConfig:
     return types.ThinkingConfig(thinking_level=enum_val)
 
 
+LEGACY_VETO_RULES = frozenset({"REJECTION_WICK"})
+
+
 class AIAuditor:
     def __init__(
         self,
@@ -157,8 +165,20 @@ class AIAuditor:
     def normalize_verdict(result: Dict[str, Any], ticker: str = "?") -> Dict[str, Any]:
         """Twarde zabezpieczenia spójności logicznej wyniku audytu AI."""
         normalized = dict(result)
-        veto = normalized.get("veto_rule", "NONE")
-        verdict = normalized.get("verdict", "REJECT")
+        veto = str(normalized.get("veto_rule", "NONE") or "NONE").strip().upper()
+        verdict = str(normalized.get("verdict", "REJECT") or "REJECT").strip().upper()
+
+        # Kompatybilność wsteczna ze starymi logami JSONL zawierającymi usunięte REJECTION_WICK
+        if veto in LEGACY_VETO_RULES:
+            logger.info("[%s] Starsze veto_rule=%s traktowane jako wycofane (brak twardego VETO).", ticker, veto)
+            normalized["veto_rule"] = "NONE"
+            veto = "NONE"
+            if verdict == "REJECT":
+                verdict = "WATCHLIST"
+                normalized["verdict"] = "WATCHLIST"
+
+        normalized["veto_rule"] = veto
+        normalized["verdict"] = verdict
 
         if veto != "NONE" and verdict != "REJECT":
             logger.warning("[%s] Niespójność AI (veto=%s przy %s) - wymuszam REJECT.", ticker, veto, verdict)
@@ -201,16 +221,33 @@ class AIAuditor:
         change_pct = float(setup["change_pct"])
         sl_pct = abs(float(setup["sl_pct"]))
 
+        def _fmt_opt(val: Any, suffix: str = "", prec: int = 2) -> str:
+            if val is None or val == "":
+                return "brak"
+            try:
+                return f"{float(val):.{prec}f}{suffix}"
+            except (TypeError, ValueError):
+                return str(val)
+
+        setup_mode = setup.get("setup_mode") or "brak"
+        score_str = str(setup.get("score")) if setup.get("score") is not None else "brak"
+        rr_tp1_str = _fmt_opt(setup.get("rr_tp1"), "R", 2)
+        close_vs_sma20_str = _fmt_opt(setup.get("close_vs_sma20_pct"), "%", 2)
+        upper_wick_str = _fmt_opt(setup.get("upper_wick_pct"), "%", 1)
+        lower_wick_str = _fmt_opt(setup.get("lower_wick_pct"), "%", 1)
+        sma200_slope_str = _fmt_opt(setup.get("sma200_slope_20d"), "%", 2)
+
         prompt = (
             "Zweryfikuj poniższy setup MEAN REVERSION na załączonym wykresie 1D:\n"
             f"- Ticker: {setup['ticker']} ({setup['name']})\n"
-            f"- Cena zamknięcia (T): {setup['close']} {setup['currency']} (Zmiana 1D: {change_pct:+.2f}%)\n"
+            f"- Tryb setupu (setup_mode): {setup_mode} | Score konfluencji: {score_str}/5 | R:R do TP1: {rr_tp1_str}\n"
+            f"- Cena zamknięcia (T): {setup['close']} {setup['currency']} (Zmiana 1D: {change_pct:+.2f}% | Close vs SMA20: {close_vs_sma20_str})\n"
             f"- Poziom Stop Loss: {setup['sl_price']} (-{sl_pct:.2f}%)\n"
             f"- Poziom TP1 (cel bazowy): {setup['tp1_price']} | Poziom TP2: {setup['tp2_price']}\n"
-            f"- Kontekst wyprzedania: RSI(14) = {setup['rsi_val']:.1f} | RVol = {setup['rvol']:.2f}x\n"
-            "Sprawdź warunki VETO. Jeśli nie ma VETO, zdecyduj między PASS (widoczna obrona; "
-            "7=warunkowy, 8=egzekucyjny, 9-10=podręcznikowy) "
-            "a WATCHLIST (świeca spadkowa bez potwierdzenia obrony, maks. 6/10)."
+            f"- Kontekst techniczny: RSI(14) = {setup['rsi_val']:.1f} | RVol = {setup['rvol']:.2f}x | "
+            f"Knot górny: {upper_wick_str} | Knot dolny: {lower_wick_str} | SMA200 slope 20d: {sma200_slope_str}\n"
+            "Sprawdź twarde warunki VETO (BROKEN_MACRO, NEWS_SHOCK, OVERHEAD_SUPPLY). "
+            "Jeśli nie ma VETO, zdecyduj między PASS a WATCHLIST (maks. 6/10) bez sztucznej premii za młot czy wysoki RVol."
         )
 
         thinking_cfg = build_thinking_config(self.thinking_level)

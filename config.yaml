@@ -77,7 +77,11 @@ telegram:
 paper_trading:
   enabled: true                 # Zmień na true dopiero po testach i dodaniu sekretów ALPACA_*
   dry_run: false                 # Gdy true, sprawdza kalendarz/limity/qty bez wysyłania zleceń
-  min_ai_confidence: 8           # Wymaga verdict == "PASS" ORAZ confidence_score >= 8
+  ai_gate_mode: "news_shock_only"  # "strict_pass_conf" | "news_shock_only" | "off"
+  blocked_veto_rules:
+    - "NEWS_SHOCK"
+  allow_on_ai_error: false       # Fail-closed: BYPASS/ERROR z AI blokuje automatyczne wejście
+  min_ai_confidence: 8           # Używane w trybie "strict_pass_conf" (oraz do rankingu kandydatów)
   min_rr_tp1: 1.00               # Twardy filtr matematyczny przed wejściem
   max_sl_pct: 6.5                # Twardy filtr SL (%) przed wejściem
   risk_per_trade_pct: 1.0        # Stałe ryzyko 1% kapitału Demo na SL

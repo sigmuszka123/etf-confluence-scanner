@@ -4,7 +4,9 @@ Zestaw testów jednostkowych weryfikujących poprawność matematyczną,
 detekcję formacji świecowych, filtry ryzyka, formatowanie alertów oraz logikę AIAuditor.
 """
 
+import json
 import os
+import tempfile
 import unittest
 from datetime import datetime
 from unittest.mock import patch
@@ -171,6 +173,57 @@ class TestScannerAndRisk(unittest.TestCase):
         self.assertEqual(float(rm.get("max_sl_distance_pct")), 6.5)
         self.assertEqual(float(rm.get("min_rr_to_tp1")), 1.0)
 
+    def test_append_ai_shadow_log_writes_all_verdicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = os.path.join(tmp, "ai_audit_log.jsonl")
+            for ticker, verdict, veto, conf in [
+                ("AAPL", "PASS", "NONE", 8),
+                ("MSFT", "WATCHLIST", "NONE", 6),
+                ("NVDA", "REJECT", "OVERHEAD_SUPPLY", 3),
+            ]:
+                setup = {
+                    "ticker": ticker,
+                    "name": f"{ticker} Inc.",
+                    "sector": "Technology",
+                    "asset_type": "Equity",
+                    "currency": "USD",
+                    "last_bar_date": "2026-12-28",
+                    "close": 100.0,
+                    "change_pct": -0.5,
+                    "sl_price": 95.0,
+                    "sl_pct": 5.0,
+                    "tp1_price": 106.0,
+                    "tp1_pct": 6.0,
+                    "tp2_price": 112.0,
+                    "rr_tp1": 1.2,
+                    "rr_ratio": 2.4,
+                    "score": 3,
+                    "rsi_val": 32.1,
+                    "rvol": 1.45,
+                    "candle_pattern": "Hammer",
+                    "is_uptrend": True,
+                    "ai_review": {
+                        "verdict": verdict,
+                        "veto_rule": veto,
+                        "confidence_score": conf,
+                        "model": "gemini-4-hydrogen",
+                        "thinking_level": "HIGH",
+                        "market_structure": "Test structure",
+                        "immediate_barrier": "105.00",
+                        "approval_reasons": ["ok"] if verdict != "REJECT" else [],
+                        "devil_advocate_reasons": ["risk"],
+                    },
+                }
+                self.assertTrue(self.scanner.append_ai_shadow_log(setup, log_path=log_path))
+
+            with open(log_path, "r", encoding="utf-8") as f:
+                rows = [json.loads(line) for line in f if line.strip()]
+            self.assertEqual(len(rows), 3)
+            self.assertEqual([r["verdict"] for r in rows], ["PASS", "WATCHLIST", "REJECT"])
+            self.assertEqual(rows[2]["veto_rule"], "OVERHEAD_SUPPLY")
+            self.assertEqual(rows[2]["confidence_score"], 3)
+            self.assertEqual(rows[0]["rr_tp1"], 1.2)
+
 
 class TestAIAuditorHelpers(unittest.TestCase):
 
@@ -200,6 +253,14 @@ class TestAIAuditorHelpers(unittest.TestCase):
         )
         self.assertEqual(r2["verdict"], "WATCHLIST")
         self.assertEqual(r2["confidence_score"], 6)
+
+        # Kompatybilność wsteczna z wycofaną regułą REJECTION_WICK ze starych logów JSONL
+        r3 = ai_auditor.AIAuditor.normalize_verdict(
+            {"veto_rule": "REJECTION_WICK", "verdict": "REJECT", "confidence_score": 3}
+        )
+        self.assertEqual(r3["veto_rule"], "NONE")
+        self.assertEqual(r3["verdict"], "WATCHLIST")
+        self.assertLessEqual(r3["confidence_score"], 6)
 
 
 class TestTelegramNotifier(unittest.TestCase):

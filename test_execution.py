@@ -28,6 +28,7 @@ def _make_setup(
     verdict: str = "PASS",
     confidence: int = 8,
     score: int = 0,
+    veto_rule: str = "NONE",
 ):
     return {
         "ticker": ticker,
@@ -42,6 +43,7 @@ def _make_setup(
         "last_bar_date": "2026-12-21",
         "ai_review": {
             "verdict": verdict,
+            "veto_rule": veto_rule,
             "confidence_score": confidence,
         },
     }
@@ -300,6 +302,71 @@ class TestRiskEngine(unittest.TestCase):
         )
         # Lower rr_tp1 ranks first under (-ai_confidence, -score, +rr_tp1, ticker)
         self.assertEqual([c.ticker for c in decision.accepted], ["NVDA", "AAPL"])
+
+    def test_news_shock_only_mode_allows_watchlist_and_non_shock_vetos(self):
+        engine = RiskEngine(
+            {
+                "ai_gate_mode": "news_shock_only",
+                "blocked_veto_rules": ["NEWS_SHOCK"],
+                "allow_on_ai_error": False,
+                "min_ai_confidence": 8,
+                "min_rr_tp1": 1.0,
+                "max_sl_pct": 6.5,
+                "max_open_positions": 5,
+                "max_daily_entries": 5,
+                "max_per_sector": 1,
+            }
+        )
+        setups = [
+            _make_setup("SHOCK", sector="Tech", verdict="REJECT", veto_rule="NEWS_SHOCK", confidence=2),
+            _make_setup("OVHD", sector="Finance", verdict="REJECT", veto_rule="OVERHEAD_SUPPLY", confidence=3),
+            _make_setup("MACRO", sector="Energy", verdict="REJECT", veto_rule="BROKEN_MACRO", confidence=3),
+            _make_setup("WATCH", sector="Health", verdict="WATCHLIST", veto_rule="NONE", confidence=6),
+            _make_setup("PASS7", sector="Utilities", verdict="PASS", veto_rule="NONE", confidence=7),
+            _make_setup("ERR", sector="Materials", verdict="ERROR", veto_rule="NONE", confidence=0),
+            _make_setup("BYP", sector="Industrials", verdict="BYPASS", veto_rule="NONE", confidence=0),
+            _make_setup("BADRR", sector="Consumer", verdict="PASS", veto_rule="NONE", confidence=9, rr_tp1=0.95),
+            _make_setup("BADSL", sector="Real Estate", verdict="PASS", veto_rule="NONE", confidence=9, sl_pct=7.0),
+            _make_setup("SAP.DE", sector="Comm", verdict="PASS", veto_rule="NONE", confidence=9),
+        ]
+        decision = engine.select_candidates(setups, 100000.0, [], [])
+        accepted = [c.ticker for c in decision.accepted]
+        self.assertEqual(accepted, ["PASS7", "WATCH", "MACRO", "OVHD"])
+        reasons = {r["ticker"]: r["reason"] for r in decision.rejected}
+        self.assertEqual(reasons["SHOCK"], "AI_VETO_NEWS_SHOCK")
+        self.assertEqual(reasons["ERR"], "AI_VERDICT_ERROR")
+        self.assertEqual(reasons["BYP"], "AI_VERDICT_BYPASS")
+        self.assertEqual(reasons["SAP.DE"], "NON_US_TICKER")
+        self.assertTrue(reasons["BADRR"].startswith("RR_TP1_"))
+        self.assertTrue(reasons["BADSL"].startswith("SL_PCT_"))
+
+    def test_allow_on_ai_error_and_off_and_invalid_mode(self):
+        engine_allow = RiskEngine(
+            {
+                "ai_gate_mode": "news_shock_only",
+                "blocked_veto_rules": ["NEWS_SHOCK"],
+                "allow_on_ai_error": True,
+                "max_daily_entries": 5,
+            }
+        )
+        d1 = engine_allow.select_candidates(
+            [
+                _make_setup("BYP", sector="Tech", verdict="BYPASS", confidence=0),
+                _make_setup("SHOCK", sector="Finance", verdict="REJECT", veto_rule="NEWS_SHOCK", confidence=2),
+            ],
+            100000.0, [], [],
+        )
+        self.assertEqual([c.ticker for c in d1.accepted], ["BYP"])
+
+        engine_off = RiskEngine({"ai_gate_mode": "off", "allow_on_ai_error": True, "max_daily_entries": 5})
+        d2 = engine_off.select_candidates(
+            [_make_setup("SHOCK", sector="Tech", verdict="REJECT", veto_rule="NEWS_SHOCK", confidence=2)],
+            100000.0, [], [],
+        )
+        self.assertEqual([c.ticker for c in d2.accepted], ["SHOCK"])
+
+        with self.assertRaises(ValueError):
+            RiskEngine({"ai_gate_mode": "bogus_mode"})
 
 
 class TestExecutionRunner(unittest.TestCase):

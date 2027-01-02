@@ -4,10 +4,11 @@ Główny moduł silnika skanera zintegrowany z generatorem wykresów i Audytorem
 """
 
 import os
+import json
 import time
 import logging
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, List, Optional
 import pandas as pd
 import numpy as np
@@ -44,6 +45,7 @@ class ETFScanner:
     def __init__(self, config_path: str = "config.yaml"):
         self.config_path = config_path
         self.config = self._load_config(config_path)
+        self.last_audited_setups: List[Dict[str, Any]] = []
         self._setup_logging()
 
     @staticmethod
@@ -569,6 +571,18 @@ class ETFScanner:
         if req_uptrend and is_uptrend is not True:
             return None
 
+        # Metryki kontekstowe do promptu AI (zero zgadywania pikseli)
+        setup_mode = "continuation" if close_curr >= bb_mid else "pullback"
+        close_vs_sma20_pct = round(((close_curr / bb_mid) - 1.0) * 100.0, 2) if bb_mid > 0 else None
+        candle_rng = max(high_curr - low_curr, 1e-9)
+        upper_wick_pct = round(((high_curr - max(open_curr, close_curr)) / candle_rng) * 100.0, 1)
+        lower_wick_pct = round(((min(open_curr, close_curr) - low_curr) / candle_rng) * 100.0, 1)
+        sma200_slope_20d = None
+        if sma_200 is not None and "SMA_200" in df_ind and len(df_ind) >= 21:
+            prev20 = float(df_ind["SMA_200"].iloc[-21])
+            if not np.isnan(prev20) and prev20 > 0:
+                sma200_slope_20d = round(((sma_200 / prev20) - 1.0) * 100.0, 2)
+
         trend_status = (
             "✅ HOSSA (>SMA200)"
             if is_uptrend
@@ -584,6 +598,11 @@ class ETFScanner:
             "last_bar_date": last_bar_date,
             "close": close_curr,
             "change_pct": change_pct,
+            "setup_mode": setup_mode,
+            "close_vs_sma20_pct": close_vs_sma20_pct,
+            "upper_wick_pct": upper_wick_pct,
+            "lower_wick_pct": lower_wick_pct,
+            "sma200_slope_20d": sma200_slope_20d,
             "trend_status": trend_status,
             "is_uptrend": is_uptrend,
             "sma_200": sma_200,
@@ -633,6 +652,7 @@ class ETFScanner:
 
         auditor = AIAuditor()
         qualified_setups: List[Dict[str, Any]] = []
+        self.last_audited_setups = []
         stale_count = 0
 
         for _, row in tickers_df.iterrows():
@@ -680,6 +700,8 @@ class ETFScanner:
                 }
 
             setup["ai_review"] = ai_verdict
+            self.append_ai_shadow_log(setup)
+            self.last_audited_setups.append(setup)
             verdict = ai_verdict.get("verdict")
             bar_dt = setup.get("last_bar_date", "?")
 
@@ -731,6 +753,72 @@ class ETFScanner:
             len(qualified_setups),
         )
         return qualified_setups
+
+    def get_shadow_log_path(self) -> str:
+        """Zwraca ścieżkę do shadow logu AI (pusty string wyłącza zapis)."""
+        env_path = os.environ.get("AI_AUDIT_LOG_PATH")
+        if env_path is not None:
+            return env_path.strip()
+        cfg_val = self.config.get("ai_audit_log_path", "ai_audit_log.jsonl")
+        return str(cfg_val).strip() if cfg_val is not None else ""
+
+    def append_ai_shadow_log(
+        self,
+        setup: Dict[str, Any],
+        log_path: Optional[str] = None,
+    ) -> bool:
+        """
+        Dopisuje pojedynczy rekord JSONL dla KAŻDEGO audytowanego setupu
+        (PASS, WATCHLIST, REJECT, BYPASS, ERROR), aby umożliwić późniejszą
+        ocenę kontrfaktyczną odrzuceń AI. Nigdy nie rzuca wyjątku.
+        """
+        path = self.get_shadow_log_path() if log_path is None else str(log_path).strip()
+        if not path:
+            return False
+
+        ai = setup.get("ai_review") or {}
+        record = {
+            "logged_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "last_bar_date": setup.get("last_bar_date", ""),
+            "ticker": setup.get("ticker", ""),
+            "name": setup.get("name", ""),
+            "sector": setup.get("sector", ""),
+            "asset_type": setup.get("asset_type", ""),
+            "currency": setup.get("currency", ""),
+            "close": setup.get("close"),
+            "change_pct": round(float(setup["change_pct"]), 4) if setup.get("change_pct") is not None else None,
+            "sl_price": setup.get("sl_price"),
+            "sl_pct": setup.get("sl_pct"),
+            "tp1_price": setup.get("tp1_price"),
+            "tp1_pct": setup.get("tp1_pct"),
+            "tp2_price": setup.get("tp2_price"),
+            "rr_tp1": setup.get("rr_tp1"),
+            "rr_ratio": setup.get("rr_ratio"),
+            "score": setup.get("score"),
+            "rsi_val": round(float(setup["rsi_val"]), 2) if setup.get("rsi_val") is not None else None,
+            "rvol": round(float(setup["rvol"]), 3) if setup.get("rvol") is not None else None,
+            "candle_pattern": setup.get("candle_pattern", ""),
+            "is_uptrend": setup.get("is_uptrend"),
+            "verdict": ai.get("verdict", ""),
+            "veto_rule": ai.get("veto_rule", "NONE"),
+            "confidence_score": ai.get("confidence_score"),
+            "model": ai.get("model", ""),
+            "thinking_level": ai.get("thinking_level", ""),
+            "market_structure": ai.get("market_structure", ""),
+            "immediate_barrier": ai.get("immediate_barrier", ""),
+            "approval_reasons": ai.get("approval_reasons", []),
+            "devil_advocate_reasons": ai.get("devil_advocate_reasons", []),
+        }
+        try:
+            parent = os.path.dirname(path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            return True
+        except Exception as err:
+            logger.warning("Nie udało się zapisać shadow logu AI do %s: %s", path, err)
+            return False
 
     @staticmethod
     def _cleanup_chart(chart_path: Optional[str]) -> None:
